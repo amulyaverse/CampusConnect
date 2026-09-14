@@ -7,6 +7,7 @@ export const ContactPage = () => {
     name: '',
     email: '',
     subject: '',
+    messageType: 'General Inquiry',
     message: ''
   });
   const [submitting, setSubmitting] = useState(false);
@@ -45,9 +46,9 @@ export const ContactPage = () => {
       setSubmitting(true);
       const res = await contactApi.submit(formData);
       if (res.success) {
-        success('Your message has been received by the CampusConnect team!');
+        success('Your message has been sent to the CampusConnect team!');
         setSubmitted(true);
-        setFormData({ name: '', email: '', subject: '', message: '' });
+        setFormData({ name: '', email: '', subject: '', messageType: 'General Inquiry', message: '' });
       }
     } catch (err) {
       toastError(err.message || 'Failed to submit message.');
@@ -57,73 +58,53 @@ export const ContactPage = () => {
   };
 
   return (
-    <div className="contact-page" style={{ padding: '3.5rem 0' }}>
-      <div className="container">
-        {/* Header */}
-        <div style={{ maxWidth: '700px', marginBottom: '3.5rem' }}>
-          <span className="section-tag">Get in Touch</span>
-          <h1 style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>Contact Organizers & Support</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem' }}>
-            Have questions about an upcoming event, society affiliation, or room bookings? Send us a message and our team will get back to you.
+    <div className="contact-page" style={{ padding: '3.5rem 0 6rem 0' }}>
+      <div className="container" style={{ maxWidth: '1000px' }}>
+        {/* =========================================================
+            Header (Screen #10 Specification)
+        ========================================================= */}
+        <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
+          <span className="section-tag">MORE THAN EVENTS</span>
+          <h1 style={{ fontSize: '2.5rem', marginBottom: '0.4rem', letterSpacing: '-0.03em' }}>
+            Get in Touch
+          </h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '1rem' }}>
+            We'd love to hear from you!
           </p>
         </div>
 
+        {/* =========================================================
+            Split Container: Left Form / Right 3D Student with Doodle
+        ========================================================= */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1.2fr',
-            gap: '3.5rem',
-            alignItems: 'start'
+            gridTemplateColumns: '1.15fr 0.85fr',
+            gap: '3rem',
+            alignItems: 'center',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-xl)',
+            padding: '3rem',
+            boxShadow: 'var(--shadow-sm)'
           }}
         >
-          {/* Left Column: Campus Info Cards */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <div className="card" style={{ padding: '2rem' }}>
-              <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>📍</div>
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '0.35rem' }}>Campus Headquarters</h3>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-                Netaji Subhas University of Technology (NSUT)<br />
-                Sector 3, Dwarka, New Delhi - 110078
-              </p>
-            </div>
-
-            <div className="card" style={{ padding: '2rem' }}>
-              <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>✉️</div>
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '0.35rem' }}>Direct Email</h3>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-                General inquiries: <strong>events@nsut.ac.in</strong><br />
-                Tech Team: <strong>iif@nsut.ac.in</strong>
-              </p>
-            </div>
-
-            <div className="card" style={{ padding: '2rem' }}>
-              <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>⏰</div>
-              <h3 style={{ fontSize: '1.2rem', marginBottom: '0.35rem' }}>Admin Desk Hours</h3>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-                Monday to Friday: 9:00 AM – 5:30 PM<br />
-                Student Activity Center (SAC) Desk #4
-              </p>
-            </div>
-          </div>
-
-          {/* Right Column: Contact Form */}
-          <div className="card" style={{ padding: '2.5rem', boxShadow: 'var(--shadow-md)' }}>
-            <h2 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>Send Us a Message</h2>
-
+          {/* Left Form */}
+          <div>
             {submitted ? (
               <div
                 style={{
                   padding: '2rem',
-                  backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                  border: '1px solid rgba(16, 185, 129, 0.3)',
+                  backgroundColor: '#ecfdf5',
+                  border: '1px solid #a7f3d0',
                   borderRadius: 'var(--radius-lg)',
                   textAlign: 'center'
                 }}
               >
                 <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>✅</div>
-                <h3 style={{ color: 'var(--accent-emerald)', marginBottom: '0.5rem' }}>Message Submitted!</h3>
+                <h3 style={{ color: '#059669', marginBottom: '0.5rem' }}>Message Sent Successfully!</h3>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-                  Your submission has been logged into the CampusConnect database. We will reply to your email address shortly.
+                  Your submission has been logged into our system. Our student team will get back to you shortly.
                 </p>
                 <button className="btn btn-secondary btn-sm" onClick={() => setSubmitted(false)}>
                   Send Another Message
@@ -133,14 +114,14 @@ export const ContactPage = () => {
               <form onSubmit={handleSubmit}>
                 <div className="form-group">
                   <label className="form-label">
-                    <span>Your Full Name</span>
+                    <span>Full Name</span>
                     <span className="required">*</span>
                   </label>
                   <input
                     type="text"
                     name="name"
                     className="form-control"
-                    placeholder="e.g. Amulya Garg"
+                    placeholder="e.g. Aditi Sharma"
                     value={formData.name}
                     onChange={handleChange}
                   />
@@ -156,27 +137,46 @@ export const ContactPage = () => {
                     type="email"
                     name="email"
                     className="form-control"
-                    placeholder="e.g. student@nsut.ac.in"
+                    placeholder="student@nsut.ac.in"
                     value={formData.email}
                     onChange={handleChange}
                   />
                   {errors.email && <span className="form-error">{errors.email}</span>}
                 </div>
 
-                <div className="form-group">
-                  <label className="form-label">
-                    <span>Subject / Society</span>
-                    <span className="required">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="subject"
-                    className="form-control"
-                    placeholder="e.g. HackNSUT Logistics Question"
-                    value={formData.subject}
-                    onChange={handleChange}
-                  />
-                  {errors.subject && <span className="form-error">{errors.subject}</span>}
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">
+                      <span>Subject</span>
+                      <span className="required">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="subject"
+                      className="form-control"
+                      placeholder="e.g. Event Inquiry"
+                      value={formData.subject}
+                      onChange={handleChange}
+                    />
+                    {errors.subject && <span className="form-error">{errors.subject}</span>}
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">
+                      <span>Message Type</span>
+                    </label>
+                    <select
+                      name="messageType"
+                      className="form-control"
+                      value={formData.messageType}
+                      onChange={handleChange}
+                    >
+                      <option value="General Inquiry">General Inquiry</option>
+                      <option value="Event Collaboration">Event Collaboration</option>
+                      <option value="Society Registration">Society Registration</option>
+                      <option value="Technical Support">Technical Support</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div className="form-group">
@@ -186,9 +186,9 @@ export const ContactPage = () => {
                   </label>
                   <textarea
                     name="message"
-                    rows={5}
+                    rows={4}
                     className="form-control"
-                    placeholder="Type your question, venue booking request, or event inquiry here..."
+                    placeholder="Tell us what's on your mind..."
                     value={formData.message}
                     onChange={handleChange}
                   />
@@ -199,12 +199,45 @@ export const ContactPage = () => {
                   type="submit"
                   className="btn btn-primary btn-lg"
                   disabled={submitting}
-                  style={{ width: '100%', marginTop: '0.75rem' }}
+                  style={{ width: '100%', marginTop: '0.5rem' }}
                 >
-                  {submitting ? 'Submitting Message...' : 'Submit Inquiries ✉️'}
+                  {submitting ? 'Sending...' : 'Send Message →'}
                 </button>
               </form>
             )}
+          </div>
+
+          {/* Right 3D Student Waving with Speech Bubble Doodle */}
+          <div style={{ position: 'relative', textAlign: 'center' }}>
+            <div
+              style={{
+                position: 'absolute',
+                top: '-15px',
+                right: '10px',
+                backgroundColor: '#ffffff',
+                padding: '0.45rem 1rem',
+                borderRadius: 'var(--radius-full)',
+                boxShadow: 'var(--shadow-md)',
+                border: '1px solid var(--border-subtle)',
+                zIndex: 2
+              }}
+            >
+              <span className="doodle-text" style={{ color: '#059669', fontSize: '1.2rem' }}>
+                Questions? Ideas? Let's Talk! ♡
+              </span>
+            </div>
+
+            <img
+              src="/assets/anime-students-characters.jpg"
+              alt="Student waving"
+              style={{
+                width: '100%',
+                maxHeight: '380px',
+                objectFit: 'cover',
+                borderRadius: 'var(--radius-xl)',
+                boxShadow: 'var(--shadow-md)'
+              }}
+            />
           </div>
         </div>
       </div>

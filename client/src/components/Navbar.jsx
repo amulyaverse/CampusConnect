@@ -21,127 +21,129 @@ export const Navbar = () => {
     <header className="navbar-wrapper">
       <div className="container">
         <nav className="navbar">
-          {/* Logo */}
-          <Link to="/" className="nav-brand" onClick={closeMobile}>
-            <div className="brand-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" />
-              </svg>
-            </div>
-            <span>CampusConnect</span>
-          </Link>
+          {/* Left: Brand & Links */}
+          <div className="nav-left">
+            <Link to="/" className="nav-brand" onClick={closeMobile}>
+              <div className="brand-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 3L1 9L12 15L21 10.09V17H23V9M5 13.18V17.18L12 21L19 17.18V13.18L12 17L5 13.18Z" />
+                </svg>
+              </div>
+              <span>CampusConnect</span>
+            </Link>
 
-          {/* Desktop Nav Links */}
-          <ul className="nav-links">
-            <li>
-              <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} end>
-                Home
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/events" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                Events
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/schedule" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                Schedule
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                About
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/contact" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                Contact
-              </NavLink>
-            </li>
+            <ul className="nav-links">
+              <li>
+                <NavLink to="/events" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                  Events
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/schedule" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                  Communities
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                  About Us
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/contact" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                  Resources
+                </NavLink>
+              </li>
 
-            {isAuthenticated && (
-              <>
-                {isStaff ? (
-                  <li>
-                    <NavLink to="/admin" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                      Admin Portal
-                    </NavLink>
-                  </li>
-                ) : (
-                  <>
+              {isAuthenticated && (
+                <>
+                  {isStaff ? (
                     <li>
-                      <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                        Dashboard
+                      <NavLink to="/admin" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                        Admin Portal
                       </NavLink>
                     </li>
-                    <li>
-                      <NavLink to="/my-registrations" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                        My Registrations
-                      </NavLink>
-                    </li>
-                  </>
-                )}
-              </>
-            )}
-          </ul>
+                  ) : (
+                    <>
+                      <li>
+                        <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                          Dashboard
+                        </NavLink>
+                      </li>
+                      <li>
+                        <NavLink to="/my-registrations" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                          My Passes
+                        </NavLink>
+                      </li>
+                    </>
+                  )}
+                </>
+              )}
+            </ul>
+          </div>
 
-          {/* Right Actions & Auth */}
-          <div className="nav-actions">
-            {/* Dark Mode Toggle */}
+          {/* Right: Search, Theme, Auth */}
+          <div className="nav-right">
+            <button
+              onClick={() => navigate('/events')}
+              className="nav-search-btn"
+              title="Search Events"
+              aria-label="Search"
+            >
+              🔍
+            </button>
+
             <button
               onClick={toggleTheme}
               className="theme-toggle-btn"
-              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-label="Toggle theme"
+              title={isDark ? 'Switch to Light' : 'Switch to Dark'}
+              aria-label="Toggle Theme"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: '1rem',
+                padding: '0.35rem'
+              }}
             >
               {isDark ? '☀️' : '🌙'}
             </button>
 
-            {/* Desktop Auth State */}
-            <div className="nav-auth-desktop" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              {isAuthenticated ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <Link
-                    to="/profile"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.5rem',
-                      padding: '0.4rem 0.8rem',
-                      backgroundColor: 'var(--bg-surface-secondary)',
-                      borderRadius: 'var(--radius-full)',
-                      border: '1px solid var(--border-subtle)',
-                      color: 'var(--text-main)',
-                      fontSize: '0.85rem',
-                      fontWeight: 600
-                    }}
-                  >
-                    <span>👤</span>
-                    <span>{user?.name?.split(' ')[0]}</span>
-                    {user?.role !== 'student' && (
-                      <span className="badge badge-seminar" style={{ fontSize: '0.65rem' }}>
-                        {user?.role}
-                      </span>
-                    )}
-                  </Link>
+            {isAuthenticated ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <Link
+                  to="/profile"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    padding: '0.35rem 0.75rem',
+                    backgroundColor: 'var(--bg-surface-secondary)',
+                    borderRadius: 'var(--radius-full)',
+                    color: 'var(--text-main)',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    textDecoration: 'none'
+                  }}
+                >
+                  <span>👤</span>
+                  <span>{user?.name?.split(' ')[0]}</span>
+                </Link>
+                <button onClick={handleLogout} className="btn btn-secondary btn-sm">
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <Link to="/login" className="nav-login-link">
+                  Log in
+                </Link>
+                <Link to="/signup" className="btn-join-pill">
+                  Join for Free →
+                </Link>
+              </div>
+            )}
 
-                  <button onClick={handleLogout} className="btn btn-secondary btn-sm">
-                    Logout
-                  </button>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  <Link to="/login" className="btn btn-secondary btn-sm">
-                    Login
-                  </Link>
-                  <Link to="/signup" className="btn btn-primary btn-sm">
-                    Sign Up
-                  </Link>
-                </div>
-              )}
-            </div>
-
-            {/* Mobile Hamburger Button */}
+            {/* Mobile Menu Trigger */}
             <button
               className="mobile-menu-btn"
               onClick={() => setMobileMenuOpen(true)}
@@ -161,15 +163,15 @@ export const Navbar = () => {
 
       <div className={`mobile-nav-drawer ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="mobile-nav-header">
-          <div className="nav-brand" style={{ fontSize: '1.15rem' }}>
-            <div className="brand-icon" style={{ width: '30px', height: '30px' }}>
+          <div className="nav-brand">
+            <div className="brand-icon" style={{ width: '28px', height: '28px' }}>
               🎓
             </div>
             <span>CampusConnect</span>
           </div>
           <button
             onClick={closeMobile}
-            style={{ background: 'transparent', border: 'none', fontSize: '1.25rem', color: 'var(--text-main)', cursor: 'pointer' }}
+            style={{ background: 'transparent', border: 'none', fontSize: '1.25rem', color: 'var(--text-muted)', cursor: 'pointer' }}
           >
             ✕
           </button>
@@ -183,22 +185,22 @@ export const Navbar = () => {
           </li>
           <li>
             <NavLink to="/events" className="mobile-nav-link" onClick={closeMobile}>
-              📅 Browse Events
+              📅 Events
             </NavLink>
           </li>
           <li>
             <NavLink to="/schedule" className="mobile-nav-link" onClick={closeMobile}>
-              🗓️ Schedule Timeline
+              👥 Communities
             </NavLink>
           </li>
           <li>
             <NavLink to="/about" className="mobile-nav-link" onClick={closeMobile}>
-              🏛️ About NSUT Connect
+              🏛️ About Us
             </NavLink>
           </li>
           <li>
             <NavLink to="/contact" className="mobile-nav-link" onClick={closeMobile}>
-              📬 Contact Us
+              📬 Resources
             </NavLink>
           </li>
 
@@ -209,17 +211,12 @@ export const Navbar = () => {
                 <>
                   <li>
                     <NavLink to="/admin" className="mobile-nav-link" onClick={closeMobile}>
-                      📊 Admin Analytics
+                      📊 Admin Portal
                     </NavLink>
                   </li>
                   <li>
                     <NavLink to="/admin/events" className="mobile-nav-link" onClick={closeMobile}>
                       ⚙️ Manage Events
-                    </NavLink>
-                  </li>
-                  <li>
-                    <NavLink to="/admin/events/create" className="mobile-nav-link" onClick={closeMobile}>
-                      ➕ Create New Event
                     </NavLink>
                   </li>
                 </>
@@ -232,14 +229,14 @@ export const Navbar = () => {
                   </li>
                   <li>
                     <NavLink to="/my-registrations" className="mobile-nav-link" onClick={closeMobile}>
-                      🎟️ My Registered Events
+                      🎟️ My Registered Passes
                     </NavLink>
                   </li>
                 </>
               )}
               <li>
                 <NavLink to="/profile" className="mobile-nav-link" onClick={closeMobile}>
-                  👤 My Profile ({user?.name})
+                  👤 Profile ({user?.name})
                 </NavLink>
               </li>
               <li style={{ marginTop: '1rem' }}>
@@ -253,12 +250,12 @@ export const Navbar = () => {
               </li>
             </>
           ) : (
-            <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <Link to="/login" className="btn btn-secondary" onClick={closeMobile} style={{ width: '100%' }}>
-                Login
+                Log in
               </Link>
               <Link to="/signup" className="btn btn-primary" onClick={closeMobile} style={{ width: '100%' }}>
-                Sign Up
+                Join for Free →
               </Link>
             </div>
           )}

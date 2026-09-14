@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { registrationApi } from '../services/api';
+import { Link, NavLink } from 'react-router-dom';
+import { registrationApi, eventApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Modal, ConfirmModal } from '../components/Modal';
@@ -11,28 +11,32 @@ export const StudentDashboard = () => {
   const { success, error: toastError } = useToast();
 
   const [registrations, setRegistrations] = useState([]);
+  const [recommendedEvents, setRecommendedEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedTicketReg, setSelectedTicketReg] = useState(null);
   const [cancellingEventId, setCancellingEventId] = useState(null);
   const [cancellingTitle, setCancellingTitle] = useState('');
   const [cancelling, setCancelling] = useState(false);
 
-  const fetchRegistrations = async () => {
-    try {
-      setLoading(true);
-      const res = await registrationApi.getMyRegistrations();
-      if (res.success) {
-        setRegistrations(res.registrations || []);
-      }
-    } catch (err) {
-      toastError(err.message || 'Failed to load your registrations.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchRegistrations();
+    const loadDashboardData = async () => {
+      try {
+        setLoading(true);
+        const [regRes, eventsRes] = await Promise.all([
+          registrationApi.getMyRegistrations(),
+          eventApi.getFeatured()
+        ]);
+
+        if (regRes.success) setRegistrations(regRes.registrations || []);
+        if (eventsRes.success) setRecommendedEvents(eventsRes.events || []);
+      } catch (err) {
+        toastError(err.message || 'Failed to load your dashboard.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadDashboardData();
   }, []);
 
   const handleCancelRegistration = async () => {
@@ -44,8 +48,7 @@ export const StudentDashboard = () => {
       if (res.success) {
         success('Registration cancelled successfully.');
         setCancellingEventId(null);
-        // Refresh local list
-        setRegistrations((prev) => prev.filter((r) => r.event._id !== cancellingEventId));
+        setRegistrations((prev) => prev.filter((r) => r.event?._id !== cancellingEventId));
       }
     } catch (err) {
       toastError(err.message || 'Failed to cancel registration.');
@@ -59,213 +62,295 @@ export const StudentDashboard = () => {
   const pastRegistrations = registrations.filter((r) => r.event && new Date(r.event.date) < now);
 
   return (
-    <div className="student-dashboard" style={{ padding: '3.5rem 0' }}>
-      <div className="container">
-        {/* Welcome Banner */}
-        <div
-          className="card"
-          style={{
-            padding: '2.5rem',
-            background: 'var(--brand-gradient)',
-            color: '#ffffff',
-            borderRadius: 'var(--radius-xl)',
-            marginBottom: '2.5rem',
-            boxShadow: 'var(--shadow-lg)'
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem' }}>
+    <div className="container" style={{ padding: '2.5rem 1.5rem 5rem 1.5rem' }}>
+      <div className="dashboard-layout">
+        {/* =========================================================
+            Left Sidebar (Screen #4 Specification)
+        ========================================================= */}
+        <aside className="sidebar-card">
+          <ul className="sidebar-nav-list">
+            <li className="sidebar-nav-item">
+              <NavLink to="/dashboard" className={({ isActive }) => (isActive ? 'active' : '')}>
+                <span>📊</span> Dashboard
+              </NavLink>
+            </li>
+            <li className="sidebar-nav-item">
+              <NavLink to="/my-registrations" className={({ isActive }) => (isActive ? 'active' : '')}>
+                <span>📝</span> My Registrations
+              </NavLink>
+            </li>
+            <li className="sidebar-nav-item">
+              <NavLink to="/my-registrations" className={({ isActive }) => (isActive ? 'active' : '')}>
+                <span>🎟️</span> My QR Passes
+              </NavLink>
+            </li>
+            <li className="sidebar-nav-item">
+              <NavLink to="/events" className={({ isActive }) => (isActive ? 'active' : '')}>
+                <span>🔍</span> Explore Events
+              </NavLink>
+            </li>
+            <li className="sidebar-nav-item">
+              <NavLink to="/schedule" className={({ isActive }) => (isActive ? 'active' : '')}>
+                <span>👥</span> My Communities
+              </NavLink>
+            </li>
+            <li className="sidebar-nav-item">
+              <NavLink to="/profile" className={({ isActive }) => (isActive ? 'active' : '')}>
+                <span>👤</span> Profile
+              </NavLink>
+            </li>
+            <li className="sidebar-nav-item">
+              <Link to="/profile">
+                <span>⚙️</span> Settings
+              </Link>
+            </li>
+          </ul>
+        </aside>
+
+        {/* =========================================================
+            Main Dashboard Area (Screen #4 Specification)
+        ========================================================= */}
+        <main>
+          {/* Welcome Header with Student Illustration on Right */}
+          <div
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: 'var(--radius-xl)',
+              padding: '2rem 2.25rem',
+              marginBottom: '2rem',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '1.5rem',
+              boxShadow: 'var(--shadow-sm)'
+            }}
+          >
             <div>
-              <span className="badge badge-technical" style={{ backgroundColor: 'rgba(255,255,255,0.2)', color: '#fff', marginBottom: '0.75rem' }}>
-                🎓 Student Portal
-              </span>
-              <h1 style={{ color: '#ffffff', fontSize: '2.25rem', marginBottom: '0.5rem' }}>
-                Welcome back, {user?.name}!
+              <h1 style={{ fontSize: '1.85rem', marginBottom: '0.35rem', letterSpacing: '-0.03em' }}>
+                Welcome back, {user?.name?.split(' ')[0] || 'Student'}! 👋
               </h1>
-              <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.95rem' }}>
-                {user?.department} • Roll ID: <strong>{user?.studentId || 'NSUT Student'}</strong>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
+                Ready for your next great experience?
               </p>
             </div>
-            <Link to="/events" className="btn" style={{ backgroundColor: '#ffffff', color: 'var(--primary-800)', fontWeight: 700 }}>
-              Browse New Events ⚡
-            </Link>
-          </div>
-        </div>
 
-        {/* Metrics Grid */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '1.5rem',
-            marginBottom: '3rem'
-          }}
-        >
-          <div className="card" style={{ padding: '1.75rem' }}>
-            <span style={{ color: 'var(--text-subtle)', fontSize: '0.8rem', textTransform: 'uppercase', fontWeight: 700 }}>
-              Total Registered
-            </span>
-            <h3 style={{ fontSize: '2rem', color: 'var(--brand-primary)', margin: '0.35rem 0' }}>
-              {registrations.length}
-            </h3>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Active & past events</span>
-          </div>
-
-          <div className="card" style={{ padding: '1.75rem' }}>
-            <span style={{ color: 'var(--text-subtle)', fontSize: '0.8rem', textTransform: 'uppercase', fontWeight: 700 }}>
-              Upcoming Events
-            </span>
-            <h3 style={{ fontSize: '2rem', color: 'var(--accent-emerald)', margin: '0.35rem 0' }}>
-              {upcomingRegistrations.length}
-            </h3>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Scheduled in coming days</span>
-          </div>
-
-          <div className="card" style={{ padding: '1.75rem' }}>
-            <span style={{ color: 'var(--text-subtle)', fontSize: '0.8rem', textTransform: 'uppercase', fontWeight: 700 }}>
-              Completed Events
-            </span>
-            <h3 style={{ fontSize: '2rem', color: 'var(--text-muted)', margin: '0.35rem 0' }}>
-              {pastRegistrations.length}
-            </h3>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Attended on campus</span>
-          </div>
-        </div>
-
-        {/* Upcoming Registered Events Section */}
-        <div style={{ marginBottom: '3.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <h2 style={{ fontSize: '1.5rem' }}>Your Upcoming Event Passes ({upcomingRegistrations.length})</h2>
-            <Link to="/events" style={{ fontSize: '0.9rem', fontWeight: 600 }}>
-              Find More Events →
-            </Link>
-          </div>
-
-          {loading ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div className="skeleton" style={{ height: '100px', borderRadius: 'var(--radius-lg)' }} />
-              <div className="skeleton" style={{ height: '100px', borderRadius: 'var(--radius-lg)' }} />
+            {/* Student Avatar Graphic */}
+            <div
+              style={{
+                width: '72px',
+                height: '72px',
+                borderRadius: '50%',
+                overflow: 'hidden',
+                flexShrink: 0,
+                border: '3px solid var(--brand-primary)'
+              }}
+            >
+              <img
+                src="/assets/anime-avatar-girl-pink-glasses.jpg"
+                alt={user?.name || 'Student'}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
             </div>
-          ) : upcomingRegistrations.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-icon">🎟️</div>
-              <h3 className="empty-state-title">No upcoming event registrations</h3>
-              <p className="empty-state-desc">
-                You haven't reserved any spots for upcoming events. Check out what's happening at NSUT!
-              </p>
-              <Link to="/events" className="btn btn-primary">
-                Explore Events Directory
+          </div>
+
+          {/* 4 Stats Cards */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gap: '1rem',
+              marginBottom: '2.5rem'
+            }}
+          >
+            <div className="stat-metric-card">
+              <div className="stat-metric-icon" style={{ backgroundColor: '#eff6ff', color: '#2563eb' }}>
+                📝
+              </div>
+              <div>
+                <div className="stat-metric-val">{registrations.length}</div>
+                <div className="stat-metric-lbl">Registered Events</div>
+              </div>
+            </div>
+
+            <div className="stat-metric-card">
+              <div className="stat-metric-icon" style={{ backgroundColor: '#ecfdf5', color: '#10b981' }}>
+                ⏰
+              </div>
+              <div>
+                <div className="stat-metric-val">{upcomingRegistrations.length}</div>
+                <div className="stat-metric-lbl">Upcoming Events</div>
+              </div>
+            </div>
+
+            <div className="stat-metric-card">
+              <div className="stat-metric-icon" style={{ backgroundColor: '#fef3c7', color: '#d97706' }}>
+                🎟️
+              </div>
+              <div>
+                <div className="stat-metric-val">{registrations.length}</div>
+                <div className="stat-metric-lbl">QR Passes</div>
+              </div>
+            </div>
+
+            <div className="stat-metric-card">
+              <div className="stat-metric-icon" style={{ backgroundColor: '#f5f3ff', color: '#7c3aed' }}>
+                👥
+              </div>
+              <div>
+                <div className="stat-metric-val">5</div>
+                <div className="stat-metric-lbl">Communities</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Section: My Upcoming Events */}
+          <div style={{ marginBottom: '3rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <h2 style={{ fontSize: '1.35rem', letterSpacing: '-0.02em', margin: 0 }}>
+                My Upcoming Events
+              </h2>
+              <Link to="/my-registrations" style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--brand-primary)' }}>
+                View all →
               </Link>
             </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              {upcomingRegistrations.map((reg) => {
-                const evt = reg.event;
-                const eventDate = new Date(evt.date);
 
-                return (
-                  <div
-                    key={reg._id}
-                    className="card"
-                    style={{
-                      padding: '1.5rem 2rem',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: '1.5rem',
-                      flexWrap: 'wrap'
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-                      <div
-                        style={{
-                          width: '70px',
-                          height: '70px',
-                          borderRadius: 'var(--radius-md)',
-                          overflow: 'hidden',
-                          flexShrink: 0
-                        }}
-                      >
-                        <img
-                          src={evt.bannerUrl || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=200&q=80'}
-                          alt={evt.title}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        />
-                      </div>
+            {loading ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <div className="skeleton" style={{ height: '76px', borderRadius: 'var(--radius-lg)' }} />
+                <div className="skeleton" style={{ height: '76px', borderRadius: 'var(--radius-lg)' }} />
+              </div>
+            ) : upcomingRegistrations.length === 0 ? (
+              <div className="empty-state" style={{ padding: '2.5rem 1.5rem' }}>
+                <div className="empty-state-icon" style={{ fontSize: '2rem' }}>🎟️</div>
+                <h3 className="empty-state-title" style={{ fontSize: '1.1rem' }}>No upcoming registered events</h3>
+                <p className="empty-state-desc" style={{ fontSize: '0.85rem' }}>
+                  Explore campus events and reserve your pass in seconds.
+                </p>
+                <Link to="/events" className="btn btn-primary btn-sm">
+                  Discover Events
+                </Link>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                {upcomingRegistrations.slice(0, 3).map((reg) => {
+                  const evt = reg.event;
+                  if (!evt) return null;
+                  const eventDate = new Date(evt.date);
+                  const month = eventDate.toLocaleDateString('en-US', { month: 'short' });
+                  const day = eventDate.toLocaleDateString('en-US', { day: 'numeric' });
 
-                      <div>
-                        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.35rem' }}>
-                          <span className="badge badge-technical">{evt.category}</span>
-                          <span className="badge badge-success">Pass: {reg.ticketId}</span>
+                  return (
+                    <div
+                      key={reg._id}
+                      className="card"
+                      style={{
+                        padding: '1rem 1.25rem',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '1rem',
+                        flexWrap: 'wrap'
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                        {/* Compact Date Box */}
+                        <div
+                          style={{
+                            backgroundColor: 'var(--bg-surface-secondary)',
+                            border: '1px solid var(--border-subtle)',
+                            borderRadius: 'var(--radius-sm)',
+                            padding: '0.4rem 0.6rem',
+                            textAlign: 'center',
+                            minWidth: '48px'
+                          }}
+                        >
+                          <span style={{ display: 'block', fontSize: '0.65rem', fontWeight: 800, color: 'var(--brand-primary)', textTransform: 'uppercase' }}>
+                            {month}
+                          </span>
+                          <span style={{ display: 'block', fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-main)', lineHeight: 1 }}>
+                            {day}
+                          </span>
                         </div>
-                        <h3 style={{ fontSize: '1.2rem', marginBottom: '0.25rem' }}>
-                          <Link to={`/events/${evt._id}`}>{evt.title}</Link>
-                        </h3>
-                        <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                          🗓️ {eventDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} • ⏰ {evt.startTime} • 📍 {evt.venue}
-                        </p>
+
+                        <div>
+                          <h3 style={{ fontSize: '1rem', marginBottom: '0.2rem' }}>
+                            <Link to={`/events/${evt._id}`}>{evt.title}</Link>
+                          </h3>
+                          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                            {evt.organizer} • ⏰ {evt.startTime} • 📍 {evt.venue}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <Link to={`/events/${evt._id}`} className="btn btn-secondary btn-sm">
+                          View Details
+                        </Link>
+                        <button
+                          className="btn btn-primary btn-sm"
+                          onClick={() => setSelectedTicketReg(reg)}
+                        >
+                          🎟️ View Pass
+                        </button>
                       </div>
                     </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      <button
-                        className="btn btn-primary btn-sm"
-                        onClick={() => setSelectedTicketReg(reg)}
-                      >
-                        📱 Show Entry Pass
-                      </button>
-                      <button
-                        className="btn btn-danger-outline btn-sm"
-                        onClick={() => {
-                          setCancellingEventId(evt._id);
-                          setCancellingTitle(evt.title);
-                        }}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Past Events Section */}
-        {pastRegistrations.length > 0 && (
+          {/* Section: Recommended for You (Screen #4 Specification) */}
           <div>
-            <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>Past Attended Events ({pastRegistrations.length})</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              {pastRegistrations.map((reg) => (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <h2 style={{ fontSize: '1.35rem', letterSpacing: '-0.02em', margin: 0 }}>
+                Recommended for You
+              </h2>
+              <span className="doodle-text" style={{ color: '#059669', fontSize: '1.1rem' }}>
+                More than a degree, A Journey ♡
+              </span>
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gap: '1rem'
+              }}
+            >
+              {recommendedEvents.slice(0, 3).map((evt) => (
                 <div
-                  key={reg._id}
-                  className="card"
-                  style={{
-                    padding: '1.25rem 1.75rem',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    opacity: 0.85
-                  }}
+                  key={evt._id}
+                  className="card card-interactive"
+                  style={{ overflow: 'hidden' }}
                 >
-                  <div>
-                    <h4 style={{ fontSize: '1.05rem', marginBottom: '0.2rem' }}>{reg.event?.title}</h4>
-                    <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                      🗓️ {new Date(reg.event?.date).toLocaleDateString()} • Pass: {reg.ticketId}
+                  <img
+                    src={evt.bannerUrl || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=400&q=80'}
+                    alt={evt.title}
+                    style={{ width: '100%', height: '110px', objectFit: 'cover' }}
+                  />
+                  <div style={{ padding: '0.85rem' }}>
+                    <span className="badge badge-technical" style={{ fontSize: '0.68rem', marginBottom: '0.35rem' }}>
+                      {evt.category}
                     </span>
+                    <h4 style={{ fontSize: '0.9rem', marginBottom: '0.2rem', lineHeight: 1.3 }}>
+                      <Link to={`/events/${evt._id}`}>{evt.title}</Link>
+                    </h4>
+                    <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>📍 {evt.venue}</p>
                   </div>
-                  <span className="badge badge-neutral">Event Completed</span>
                 </div>
               ))}
             </div>
           </div>
-        )}
+        </main>
       </div>
 
-      {/* QR Code Pass Modal */}
+      {/* QR Ticket Modal */}
       <Modal
         isOpen={Boolean(selectedTicketReg)}
         onClose={() => setSelectedTicketReg(null)}
-        title="Official Entry Pass"
+        title="Official Event Entry Pass"
       >
         {selectedTicketReg && (
           <QRCodeTicket
@@ -286,7 +371,7 @@ export const StudentDashboard = () => {
         onClose={() => setCancellingEventId(null)}
         onConfirm={handleCancelRegistration}
         title="Cancel Event Registration?"
-        message={`Are you sure you want to release your seat for "${cancellingTitle}"?`}
+        message={`Are you sure you want to cancel your seat for "${cancellingTitle}"?`}
         confirmText="Yes, Cancel Seat"
         confirmVariant="danger"
         loading={cancelling}

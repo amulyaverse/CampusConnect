@@ -56,29 +56,39 @@ export const ProfilePage = () => {
           >
             <div
               style={{
-                width: '72px',
-                height: '72px',
+                width: '80px',
+                height: '80px',
                 borderRadius: '50%',
-                background: 'var(--brand-gradient)',
+                overflow: 'hidden',
+                border: '3px solid var(--brand-primary)',
+                background: 'var(--brand-primary-light)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#fff',
-                fontSize: '2rem',
-                fontWeight: 700
+                boxShadow: 'var(--shadow-sm)'
               }}
             >
-              {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
+              <img
+                src={user?.role === 'admin' ? '/assets/anime-avatar-boy-glasses.jpg' : '/assets/anime-avatar-girl-pink-glasses.jpg'}
+                alt={user?.name || 'Profile'}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  e.currentTarget.parentElement.innerText = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
+                }}
+              />
             </div>
 
             <div>
-              <h2 style={{ fontSize: '1.5rem', marginBottom: '0.2rem' }}>{user?.name}</h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '0.4rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem' }}>
+                <h2 style={{ fontSize: '1.6rem', margin: 0, fontWeight: 800 }}>{user?.name}</h2>
+                <span className="badge badge-technical" style={{ textTransform: 'capitalize' }}>
+                  {user?.role === 'admin' ? '🛡️ Admin' : '🎓 Student'}
+                </span>
+              </div>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', margin: 0 }}>
                 {user?.email}
               </p>
-              <span className="badge badge-technical" style={{ textTransform: 'capitalize' }}>
-                Role: {user?.role}
-              </span>
             </div>
           </div>
 

@@ -44,7 +44,7 @@ export const LoginPage = () => {
     }
   };
 
-  // Quick fill helper for examiner testing
+  // Quick fill helper for convenience
   const handleQuickFill = (role) => {
     if (role === 'admin') {
       setFormData({ email: 'admin@nsut.ac.in', password: 'Admin@123' });
@@ -57,52 +57,84 @@ export const LoginPage = () => {
   };
 
   return (
-    <div style={{ padding: '4rem 1.5rem', display: 'flex', justifyContent: 'center' }}>
-      <div style={{ maxWidth: '460px', width: '100%' }}>
-        {/* Card */}
-        <div className="card" style={{ padding: '2.5rem', boxShadow: 'var(--shadow-lg)' }}>
-          <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-            <div
-              style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: 'var(--radius-md)',
-                background: 'var(--brand-gradient)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '1.5rem',
-                color: '#fff',
-                marginBottom: '1rem'
-              }}
-            >
-              🎓
+    <div className="auth-split-layout">
+      {/* =========================================================
+          Left Visual Side (Screen #7 Specification)
+      ========================================================= */}
+      <div className="auth-visual-side">
+        <img
+          src="/assets/anime-students-group.jpg"
+          alt="Campus student adventure"
+          className="auth-visual-bg"
+        />
+        <div className="auth-visual-overlay" />
+
+        <div className="auth-visual-content">
+          <span className="doodle-text" style={{ color: '#a7f3d0', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
+            Good People, Great Times ♡
+          </span>
+          <h2>Your next campus adventure starts here.</h2>
+          <p>
+            Sign in to access events, communities, and amazing campus opportunities.
+          </p>
+        </div>
+      </div>
+
+      {/* =========================================================
+          Right Form Side (Screen #7 Specification)
+      ========================================================= */}
+      <div className="auth-form-side">
+        <div className="auth-card-inner">
+          <div style={{ marginBottom: '1.75rem' }}>
+            {/* Logo */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '1.25rem' }}>
+              <div
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--brand-primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#ffffff',
+                  fontSize: '1rem'
+                }}
+              >
+                🎓
+              </div>
+              <strong style={{ fontSize: '1.15rem', color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
+                CampusConnect
+              </strong>
             </div>
-            <h1 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Welcome Back</h1>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-              Sign in to manage your campus event registrations and passes.
+
+            <h1 style={{ fontSize: '1.85rem', marginBottom: '0.35rem', letterSpacing: '-0.03em' }}>
+              Welcome Back
+            </h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+              Sign in to your CampusConnect account
             </p>
           </div>
 
-          {/* Quick Fill Test Accounts */}
+          {/* Quick Demo Fill Buttons */}
           <div
             style={{
-              padding: '1rem',
+              padding: '0.75rem',
               backgroundColor: 'var(--bg-surface-secondary)',
               borderRadius: 'var(--radius-md)',
               border: '1px solid var(--border-subtle)',
-              marginBottom: '1.5rem'
+              marginBottom: '1.25rem'
             }}
           >
-            <span style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-subtle)', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
-              ⚡ 1-Click Demo Accounts (Test Convenience)
+            <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-subtle)', textTransform: 'uppercase', marginBottom: '0.4rem', letterSpacing: '0.05em' }}>
+              ⚡ 1-Click Demo Accounts
             </span>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => handleQuickFill('student')}
-                style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}
+                style={{ fontSize: '0.75rem', padding: '0.25rem 0.6rem' }}
               >
                 👨‍🎓 Student
               </button>
@@ -110,7 +142,7 @@ export const LoginPage = () => {
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => handleQuickFill('organizer')}
-                style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}
+                style={{ fontSize: '0.75rem', padding: '0.25rem 0.6rem' }}
               >
                 🏛️ Organizer
               </button>
@@ -118,7 +150,7 @@ export const LoginPage = () => {
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => handleQuickFill('admin')}
-                style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem' }}
+                style={{ fontSize: '0.75rem', padding: '0.25rem 0.6rem' }}
               >
                 👑 Admin
               </button>
@@ -128,14 +160,14 @@ export const LoginPage = () => {
           {errorMsg && (
             <div
               style={{
-                padding: '0.75rem 1rem',
-                backgroundColor: 'rgba(244, 63, 94, 0.1)',
-                border: '1px solid rgba(244, 63, 94, 0.3)',
+                padding: '0.65rem 0.85rem',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.25)',
                 borderRadius: 'var(--radius-md)',
-                color: 'var(--accent-rose)',
+                color: '#dc2626',
                 fontSize: '0.85rem',
                 fontWeight: 500,
-                marginBottom: '1.25rem'
+                marginBottom: '1rem'
               }}
             >
               {errorMsg}
@@ -145,13 +177,13 @@ export const LoginPage = () => {
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label className="form-label">
-                <span>Email Address</span>
+                <span>University Email</span>
               </label>
               <input
                 type="email"
                 name="email"
                 className="form-control"
-                placeholder="e.g. student@nsut.ac.in"
+                placeholder="student@nsut.ac.in"
                 value={formData.email}
                 onChange={handleChange}
                 required
@@ -159,9 +191,14 @@ export const LoginPage = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">
-                <span>Password</span>
-              </label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label" style={{ marginBottom: 0 }}>
+                  <span>Password</span>
+                </label>
+                <a href="#forgot" style={{ fontSize: '0.78rem', color: 'var(--brand-primary)', fontWeight: 600 }}>
+                  Forgot password?
+                </a>
+              </div>
               <input
                 type="password"
                 name="password"
@@ -170,6 +207,7 @@ export const LoginPage = () => {
                 value={formData.password}
                 onChange={handleChange}
                 required
+                style={{ marginTop: '0.35rem' }}
               />
             </div>
 
@@ -179,23 +217,23 @@ export const LoginPage = () => {
               disabled={loading}
               style={{ width: '100%', marginTop: '0.75rem' }}
             >
-              {loading ? 'Authenticating...' : 'Sign In 🚀'}
+              {loading ? 'Signing In...' : 'Sign In →'}
             </button>
           </form>
 
           <div
             style={{
               textAlign: 'center',
-              marginTop: '1.75rem',
+              marginTop: '1.5rem',
               paddingTop: '1.25rem',
               borderTop: '1px solid var(--border-subtle)',
-              fontSize: '0.9rem',
+              fontSize: '0.88rem',
               color: 'var(--text-muted)'
             }}
           >
-            Don't have an account yet?{' '}
+            Don't have an account?{' '}
             <Link to="/signup" style={{ fontWeight: 700, color: 'var(--brand-primary)' }}>
-              Sign Up here
+              Join for Free
             </Link>
           </div>
         </div>

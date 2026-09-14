@@ -1,0 +1,129 @@
+/* =========================================================
+   CampusConnect Animations — Warm Campus Community
+   Scroll-reveal · Hero entrance · Micro-interactions
+   prefers-reduced-motion compliant
+========================================================= */
+
+/* ─── Keyframes ─────────────────────────────────────────── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeScaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes navSlideDown {
+  from { transform: translateY(-8px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+/* ─── Navbar ─────────────────────────────────────────────── */
+.navbar-wrapper {
+  animation: navSlideDown 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ─── Hero Section Entrances ─────────────────────────────── */
+.hero-social-proof {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.hero-title {
+  animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+.hero-subtitle {
+  animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+.hero-actions {
+  animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both;
+}
+
+.hero-stats-strip {
+  animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.65s both;
+}
+
+/* ─── Scroll-Reveal ──────────────────────────────────────── */
+/* JS adds .aurora-reveal class + .is-visible when in view */
+.aurora-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.aurora-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger for sibling cards */
+.aurora-reveal:nth-child(1) { transition-delay: 0ms; }
+.aurora-reveal:nth-child(2) { transition-delay: 80ms; }
+.aurora-reveal:nth-child(3) { transition-delay: 160ms; }
+.aurora-reveal:nth-child(4) { transition-delay: 240ms; }
+.aurora-reveal:nth-child(5) { transition-delay: 320ms; }
+.aurora-reveal:nth-child(6) { transition-delay: 400ms; }
+
+/* ─── Button micro-interactions ──────────────────────────── */
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0);
+  transition: background var(--transition-fast);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.btn:active::after {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ─── Theme Toggle icon spin ─────────────────────────────── */
+.theme-toggle-btn {
+  transition: transform var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.theme-toggle-btn:hover {
+  transform: rotate(20deg) scale(1.1);
+}
+
+/* ─── Card image zoom (already in components.css via CSS) ── */
+
+/* ─── Value strip icon bounce ────────────────────────────── */
+.value-item:hover .value-icon {
+  transform: scale(1.08);
+  transition: transform var(--transition-normal);
+}
+
+/* ─── prefers-reduced-motion ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+
+  .aurora-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

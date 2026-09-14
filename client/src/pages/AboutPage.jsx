@@ -3,187 +3,154 @@ import { Link } from 'react-router-dom';
 
 export const AboutPage = () => {
   return (
-    <div className="about-page" style={{ padding: '3.5rem 0' }}>
-      <div className="container">
-        {/* Header */}
-        <div style={{ maxWidth: '800px', marginBottom: '3.5rem' }}>
-          <span className="section-tag">About CampusConnect</span>
-          <h1 style={{ fontSize: '2.75rem', marginBottom: '1rem', lineHeight: 1.2 }}>
-            Empowering Campus Life Through Seamless Event Discovery & Management
+    <div className="about-page" style={{ padding: '3rem 0 6rem 0' }}>
+      <div className="container" style={{ maxWidth: '960px' }}>
+        {/* =========================================================
+            Header & Narrative (Screen #9 Specification)
+        ========================================================= */}
+        <div style={{ textAlign: 'center', maxWidth: '780px', margin: '0 auto 3rem auto' }}>
+          <span className="section-tag">MORE THAN EVENTS</span>
+          <h1 style={{ fontSize: '3rem', marginBottom: '0.4rem', letterSpacing: '-0.035em' }}>
+            CampusConnect
           </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '1.15rem', lineHeight: 1.7 }}>
-            CampusConnect is the modern full-stack event platform built specifically for the Netaji Subhas University of Technology (NSUT) ecosystem, eliminating fragmented WhatsApp posters and manual Google Forms.
+          <h2 style={{ fontSize: '1.5rem', color: 'var(--brand-primary)', marginBottom: '1.25rem', fontWeight: 700 }}>
+            Students. Ideas. Opportunities.
+          </h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem', lineHeight: 1.7 }}>
+            CampusConnect is a student-built platform to bring together everyone on campus through events, communities, and meaningful experiences. We believe in a more connected, vibrant, and inclusive campus life.
           </p>
         </div>
 
-        {/* Story / Mission Section */}
+        {/* =========================================================
+            Visual Hero Graphic with Doodle (Screen #9 Specification)
+        ========================================================= */}
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '2.5rem',
+            position: 'relative',
+            borderRadius: 'var(--radius-xl)',
+            overflow: 'visible',
             marginBottom: '4rem'
           }}
         >
-          <div className="card" style={{ padding: '2.5rem' }}>
+          <img
+            src="/assets/anime-students-group.jpg"
+            alt="CampusConnect Student Community"
+            style={{ width: '100%', maxHeight: '380px', objectFit: 'cover', borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-md)' }}
+          />
+
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '-16px',
+              right: '24px',
+              backgroundColor: '#ffffff',
+              padding: '0.45rem 1rem',
+              borderRadius: 'var(--radius-full)',
+              boxShadow: 'var(--shadow-md)',
+              border: '1px solid var(--border-subtle)'
+            }}
+          >
+            <span className="doodle-text" style={{ color: '#059669', fontSize: '1.25rem' }}>
+              Built by Students For Students ♡
+            </span>
+          </div>
+        </div>
+
+        {/* =========================================================
+            3 Pillar / Value Cards (Screen #9 Specification)
+        ========================================================= */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: '1.5rem',
+            marginBottom: '4rem'
+          }}
+        >
+          {/* Mission */}
+          <div className="card" style={{ padding: '2rem', borderTop: '4px solid var(--brand-primary)' }}>
             <div
               style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                width: '44px',
+                height: '44px',
+                borderRadius: '50%',
+                backgroundColor: '#ecfdf5',
+                color: '#10b981',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '1.5rem',
-                marginBottom: '1.25rem'
+                fontSize: '1.35rem',
+                marginBottom: '1rem'
               }}
             >
               🎯
             </div>
-            <h3 style={{ fontSize: '1.4rem', marginBottom: '0.75rem' }}>Our Mission</h3>
-            <p style={{ lineHeight: 1.7, color: 'var(--text-muted)' }}>
-              To provide every student with instantaneous access to hackathons, coding contests, sports leagues, and cultural festivals while offering student societies enterprise-grade event publishing and capacity governance.
+            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', color: 'var(--text-main)' }}>
+              Our Mission
+            </h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: 1.6 }}>
+              Empower students through opportunities, seamless discovery, and centralized society coordination.
             </p>
           </div>
 
-          <div className="card" style={{ padding: '2.5rem' }}>
+          {/* Vision */}
+          <div className="card" style={{ padding: '2rem', borderTop: '4px solid #3b82f6' }}>
             <div
               style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                width: '44px',
+                height: '44px',
+                borderRadius: '50%',
+                backgroundColor: '#eff6ff',
+                color: '#3b82f6',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '1.5rem',
-                marginBottom: '1.25rem'
+                fontSize: '1.35rem',
+                marginBottom: '1rem'
               }}
             >
               💡
             </div>
-            <h3 style={{ fontSize: '1.4rem', marginBottom: '0.75rem' }}>Why It Exists</h3>
-            <p style={{ lineHeight: 1.7, color: 'var(--text-muted)' }}>
-              College events frequently suffer from registration duplicates, lost tickets, unverified capacity overbooking, and scattered communication. CampusConnect centralizes the entire student event lifecycle with atomic concurrency safety.
+            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', color: 'var(--text-main)' }}>
+              Our Vision
+            </h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: 1.6 }}>
+              A more connected campus for everyone where curiosity meets community and shared growth.
+            </p>
+          </div>
+
+          {/* Values */}
+          <div className="card" style={{ padding: '2rem', borderTop: '4px solid #f97316' }}>
+            <div
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '50%',
+                backgroundColor: '#fff7ed',
+                color: '#f97316',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '1.35rem',
+                marginBottom: '1rem'
+              }}
+            >
+              🤝
+            </div>
+            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', color: 'var(--text-main)' }}>
+              Our Values
+            </h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: 1.6 }}>
+              Community, inclusivity, transparency, innovation, and unwavering passion for student life.
             </p>
           </div>
         </div>
 
-        {/* Value Propositions for Students vs Organizers */}
-        <div style={{ marginBottom: '4rem' }}>
-          <div className="section-header">
-            <span className="section-tag">Value Proposition</span>
-            <h2 className="section-title">Built For Every Member of Campus</h2>
-          </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '2rem'
-            }}
-          >
-            {/* Student Card */}
-            <div className="card" style={{ padding: '2rem', borderTop: '4px solid var(--brand-primary)' }}>
-              <h3 style={{ fontSize: '1.3rem', marginBottom: '1rem', color: 'var(--brand-primary)' }}>
-                🎓 For Students
-              </h3>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.95rem' }}>
-                <li style={{ display: 'flex', gap: '0.5rem' }}>
-                  <span>✓</span>
-                  <span><strong>1-Click Registration:</strong> Reserve spots in seconds with zero paperwork.</span>
-                </li>
-                <li style={{ display: 'flex', gap: '0.5rem' }}>
-                  <span>✓</span>
-                  <span><strong>Digital QR Tickets:</strong> Offline-ready vector passes for swift venue entry.</span>
-                </li>
-                <li style={{ display: 'flex', gap: '0.5rem' }}>
-                  <span>✓</span>
-                  <span><strong>Personalized Dashboard:</strong> Track past achievements and upcoming schedules.</span>
-                </li>
-                <li style={{ display: 'flex', gap: '0.5rem' }}>
-                  <span>✓</span>
-                  <span><strong>Zero Spam:</strong> Direct verified society notices and deadline reminders.</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Organizer Card */}
-            <div className="card" style={{ padding: '2rem', borderTop: '4px solid var(--accent-purple)' }}>
-              <h3 style={{ fontSize: '1.3rem', marginBottom: '1rem', color: 'var(--accent-purple)' }}>
-                🏛️ For Societies & Organizers
-              </h3>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.95rem' }}>
-                <li style={{ display: 'flex', gap: '0.5rem' }}>
-                  <span>✓</span>
-                  <span><strong>Capacity Control:</strong> Hard atomic limits prevent auditorium overcrowding.</span>
-                </li>
-                <li style={{ display: 'flex', gap: '0.5rem' }}>
-                  <span>✓</span>
-                  <span><strong>Roster Management:</strong> Search, inspect, and check-in attendees at the gate.</span>
-                </li>
-                <li style={{ display: 'flex', gap: '0.5rem' }}>
-                  <span>✓</span>
-                  <span><strong>Real-time Analytics:</strong> Interactive gauges and category velocity charts.</span>
-                </li>
-                <li style={{ display: 'flex', gap: '0.5rem' }}>
-                  <span>✓</span>
-                  <span><strong>Safe Editing:</strong> Enforces rules against lowering capacity below confirmed counts.</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* Technical Architecture Highlights */}
-        <div className="card" style={{ padding: '2.5rem', backgroundColor: 'var(--bg-surface)' }}>
-          <h3 style={{ fontSize: '1.35rem', marginBottom: '1rem' }}>Technical Architecture Highlights</h3>
-          <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', lineHeight: 1.7 }}>
-            CampusConnect is engineered from the ground up without relying on external template packs or UI frameworks.
-          </p>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: '1.5rem',
-              fontSize: '0.9rem'
-            }}
-          >
-            <div>
-              <strong style={{ display: 'block', color: 'var(--text-main)', marginBottom: '0.25rem' }}>
-                Frontend
-              </strong>
-              <span style={{ color: 'var(--text-muted)' }}>
-                React 18 + Vite with custom responsive CSS tokens, Light/Dark theme persistence, and accessible modals.
-              </span>
-            </div>
-            <div>
-              <strong style={{ display: 'block', color: 'var(--text-main)', marginBottom: '0.25rem' }}>
-                Backend
-              </strong>
-              <span style={{ color: 'var(--text-muted)' }}>
-                Node.js & Express REST API with modular controllers, centralized error handling, and CORS security.
-              </span>
-            </div>
-            <div>
-              <strong style={{ display: 'block', color: 'var(--text-main)', marginBottom: '0.25rem' }}>
-                Database
-              </strong>
-              <span style={{ color: 'var(--text-muted)' }}>
-                MongoDB & Mongoose with unique compound indexes and atomic conditional increment operators.
-              </span>
-            </div>
-            <div>
-              <strong style={{ display: 'block', color: 'var(--text-main)', marginBottom: '0.25rem' }}>
-                Security
-              </strong>
-              <span style={{ color: 'var(--text-muted)' }}>
-                Custom JWT authentication with bcrypt password hashing and strict role-based access middleware.
-              </span>
-            </div>
-          </div>
+        {/* CTA */}
+        <div style={{ textAlign: 'center' }}>
+          <Link to="/events" className="btn btn-primary btn-lg">
+            Explore Campus Events →
+          </Link>
         </div>
       </div>
     </div>

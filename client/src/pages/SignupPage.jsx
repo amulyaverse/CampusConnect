@@ -57,43 +57,76 @@ export const SignupPage = () => {
   };
 
   return (
-    <div style={{ padding: '4rem 1.5rem', display: 'flex', justifyContent: 'center' }}>
-      <div style={{ maxWidth: '520px', width: '100%' }}>
-        <div className="card" style={{ padding: '2.5rem', boxShadow: 'var(--shadow-lg)' }}>
-          <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-            <div
-              style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: 'var(--radius-md)',
-                background: 'var(--brand-gradient)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '1.5rem',
-                color: '#fff',
-                marginBottom: '1rem'
-              }}
-            >
-              🎓
+    <div className="auth-split-layout">
+      {/* =========================================================
+          Left Visual Side (Screen #8 Specification)
+      ========================================================= */}
+      <div className="auth-visual-side">
+        <img
+          src="/assets/anime-students-group.jpg"
+          alt="Students community together"
+          className="auth-visual-bg"
+        />
+        <div className="auth-visual-overlay" />
+
+        <div className="auth-visual-content">
+          <span className="doodle-text" style={{ color: '#a7f3d0', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
+            Built for Students, By Students ♡
+          </span>
+          <h2>Find your people. Shape your campus story.</h2>
+          <p>
+            Join thousands of students and be part of something bigger. Discover events, societies, and workshops across campus.
+          </p>
+        </div>
+      </div>
+
+      {/* =========================================================
+          Right Form Side (Screen #8 Specification)
+      ========================================================= */}
+      <div className="auth-form-side">
+        <div className="auth-card-inner" style={{ maxWidth: '480px' }}>
+          <div style={{ marginBottom: '1.5rem' }}>
+            {/* Logo */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '1rem' }}>
+              <div
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--brand-primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#ffffff',
+                  fontSize: '1rem'
+                }}
+              >
+                🎓
+              </div>
+              <strong style={{ fontSize: '1.15rem', color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
+                CampusConnect
+              </strong>
             </div>
-            <h1 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Create Campus Account</h1>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-              Join the NSUT CampusConnect community to discover and register for events.
+
+            <h1 style={{ fontSize: '1.85rem', marginBottom: '0.35rem', letterSpacing: '-0.03em' }}>
+              Create an Account
+            </h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+              Join CampusConnect to get started.
             </p>
           </div>
 
           {errorMsg && (
             <div
               style={{
-                padding: '0.75rem 1rem',
-                backgroundColor: 'rgba(244, 63, 94, 0.1)',
-                border: '1px solid rgba(244, 63, 94, 0.3)',
+                padding: '0.65rem 0.85rem',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.25)',
                 borderRadius: 'var(--radius-md)',
-                color: 'var(--accent-rose)',
+                color: '#dc2626',
                 fontSize: '0.85rem',
                 fontWeight: 500,
-                marginBottom: '1.25rem'
+                marginBottom: '1rem'
               }}
             >
               {errorMsg}
@@ -110,7 +143,7 @@ export const SignupPage = () => {
                 type="text"
                 name="name"
                 className="form-control"
-                placeholder="e.g. Amulya Garg"
+                placeholder="e.g. Aditi Sharma"
                 value={formData.name}
                 onChange={handleChange}
                 required
@@ -127,7 +160,7 @@ export const SignupPage = () => {
                   type="email"
                   name="email"
                   className="form-control"
-                  placeholder="e.g. student@nsut.ac.in"
+                  placeholder="student@nsut.ac.in"
                   value={formData.email}
                   onChange={handleChange}
                   required
@@ -195,7 +228,7 @@ export const SignupPage = () => {
                   type="password"
                   name="password"
                   className="form-control"
-                  placeholder="At least 6 characters"
+                  placeholder="At least 6 chars"
                   value={formData.password}
                   onChange={handleChange}
                   required
@@ -223,25 +256,25 @@ export const SignupPage = () => {
               type="submit"
               className="btn btn-primary btn-lg"
               disabled={loading}
-              style={{ width: '100%', marginTop: '0.75rem' }}
+              style={{ width: '100%', marginTop: '0.5rem' }}
             >
-              {loading ? 'Creating Account...' : 'Complete Sign Up ✨'}
+              {loading ? 'Creating Account...' : 'Sign Up →'}
             </button>
           </form>
 
           <div
             style={{
               textAlign: 'center',
-              marginTop: '1.75rem',
-              paddingTop: '1.25rem',
+              marginTop: '1.5rem',
+              paddingTop: '1rem',
               borderTop: '1px solid var(--border-subtle)',
-              fontSize: '0.9rem',
+              fontSize: '0.88rem',
               color: 'var(--text-muted)'
             }}
           >
             Already have an account?{' '}
             <Link to="/login" style={{ fontWeight: 700, color: 'var(--brand-primary)' }}>
-              Sign In here
+              Sign In
             </Link>
           </div>
         </div>

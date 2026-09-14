@@ -22,6 +22,7 @@ import { AdminEventsPage } from './pages/AdminEventsPage';
 import { CreateEventPage } from './pages/CreateEventPage';
 import { EditEventPage } from './pages/EditEventPage';
 import { EventParticipantsPage } from './pages/EventParticipantsPage';
+import { QRPassPage } from './pages/QRPassPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export const App = () => {
@@ -34,6 +35,7 @@ export const App = () => {
           <Route path="/" element={<LandingPage />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/events/:id" element={<EventDetailsPage />} />
+          <Route path="/events/:id/pass" element={<QRPassPage />} />
           <Route path="/schedule" element={<SchedulePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
@@ -54,6 +56,14 @@ export const App = () => {
             element={
               <ProtectedRoute>
                 <MyRegistrationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-registrations/:id/pass"
+            element={
+              <ProtectedRoute>
+                <QRPassPage />
               </ProtectedRoute>
             }
           />
