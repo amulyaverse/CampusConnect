@@ -1,36 +1,32 @@
-# CampusConnect — Completion Walkthrough
+# CampusConnect — Production Deployment & Verification Walkthrough
 
-**CampusConnect** ("Discover. Register. Experience Campus.") has been built end-to-end as a production-grade campus event discovery and registration platform for Netaji Subhas University of Technology (NSUT).
+**CampusConnect** ("Discover. Register. Experience Campus.") is a production-grade campus event discovery and registration platform built for university communities.
 
 ---
 
 ## 🚀 Key Deliverables Summary
 
-### 1. Mandatory Requirements Matrix
+### 1. Requirements & Production Matrix
 | Requirement | Status | Implementation Details |
 | :--- | :---: | :--- |
-| **Hero Section** | ✅ Complete | Dynamic hero with NSUT tagline, action buttons, quick metrics, and featured card. |
-| **About Section** | ✅ Complete | Mission, problem statement, value proposition for students vs organizers, and tech highlights. |
-| **Events Section & Cards** | ✅ Complete | Interactive cards with banner, category badges, date pills, seat capacity bars, and registration CTAs. |
-| **Schedule Timeline** | ✅ Complete | Chronological timeline grouped by date with interactive day headers and category nodes. |
-| **Registration System** | ✅ Complete | Atomic, concurrency-safe registration with database-level uniqueness constraint (`user + event`). |
-| **Prevention of Duplicate Registrations** | ✅ Complete | Compound unique index in MongoDB + pre-check returning clean 409 Conflict. Verified in tests. |
-| **Contact Us** | ✅ Complete | Validated contact form with database persistence in `ContactMessage` collection. |
-| **Login / Signup** | ✅ Complete | Custom JWT authentication with `bcryptjs` password hashing and 1-click test credential buttons. |
-| **Student Dashboard** | ✅ Complete | Welcome card, metrics, active registrations, SVG QR ticket modal, and cancellation flow. |
-| **My Registrations & Profile** | ✅ Complete | Dedicated pass management table and user profile editor (department, roll ID, bio). |
-| **Admin Analytics Dashboard** | ✅ Complete | Real-time KPI cards, SVG Category Distribution bar charts, and Capacity Fill-Rate gauges. |
-| **Admin Event CRUD** | ✅ Complete | Create, edit (with capacity bounds check), delete (with cascade cleanup), and manage events. |
-| **Participant Management** | ✅ Complete | Attendee roster table with live search and real-time gate check-in status toggle. |
-| **Custom Styling (Zero UI Libs)**| ✅ Complete | 100% custom-written CSS design system with CSS custom properties, responsive breakpoints, and animations. |
-| **Dark Mode** | ✅ Complete | Persistent theme toggle (Sun/Moon) saved to `localStorage`. |
-| **Database & Seeding** | ✅ Complete | Pre-seeded with 12+ realistic NSUT events across 7 categories and multiple student/organizer accounts. |
+| **Typography & Redesign** | ✅ Complete | Space Grotesk for headings + DM Sans for body/UI interface, crisp navy/blue palette, responsive cards. |
+| **Hero & Discovery** | ✅ Complete | Dynamic hero with NSUT tagline, quick metrics, category badges, and upcoming campus highlights. |
+| **Search & Filtering** | ✅ Complete | Real-time multi-category filters (Hackathon, Workshop, Cultural, Sports, etc.) and date timeline. |
+| **Atomic Concurrency Registration** | ✅ Complete | Conditional atomic operations (`findOneAndUpdate` with `$expr: { $lt: ['$registeredCount', '$capacity'] }`). |
+| **Zero Duplicate Registrations** | ✅ Complete | Database-level compound unique index `{ user: 1, event: 1 }` returning clean HTTP 409 Conflict. |
+| **Vector QR Code Passports** | ✅ Complete | High-resolution deterministic SVG QR code passes with instant modal viewer and ticket IDs. |
+| **Student Dashboard & Profile** | ✅ Complete | Real metrics, registered event cards, QR pass preview, cancellation flow, and profile editor. |
+| **Admin Analytics & CRUD** | ✅ Complete | SVG Category Distribution charts, capacity fill-rate gauges, event CRUD, and live attendee check-in. |
+| **Vercel SPA Configuration** | ✅ Complete | `client/vercel.json` SPA rewrites preventing 404s on subpaths (`/events/:id`, `/dashboard`, etc.). |
+| **Render Deployment Blueprint** | ✅ Complete | `render.yaml` with production environment variables, CORS configuration, and `/api/health` check. |
+| **MongoDB Atlas Support** | ✅ Complete | External Atlas connection with graceful zero-config embedded Mongo fallback for local dev. |
+| **Dark & Light Mode** | ✅ Complete | Persistent theme switcher saved to `localStorage`. |
 
 ---
 
 ## 🧪 Verification Results
 
-### Automated Test Suite (`server/test-api.js`)
+### Automated Integration Test Suite (`server/test-api.js`)
 All 11 automated integration tests passed with 100% success rate:
 
 ```text
@@ -47,15 +43,15 @@ All 11 automated integration tests passed with 100% success rate:
 
 4️⃣ Testing GET /api/events (Search & Filter)...
    ✅ Successfully retrieved 1 Hackathon events.
-   📌 Target event ID: 6aa6e8d19ce011a1603916c8 ("HackNSUT 2026: 36-Hour National Hackathon")
+   📌 Using target event ID: 6aa77a5299eb6cc1c7b2a373 ("HackNSUT 2026: 36-Hour National Hackathon")
 
 5️⃣ Testing GET /api/events/:id (Event Details)...
    ✅ Event details loaded: Capacity 120, Registered 3
 
 6️⃣ Testing New User Signup and Event Registration...
-   ✅ Created test student: test.student.1789323481201@nsut.ac.in
+   ✅ Created test student: test.student.1789360741832@nsut.ac.in
    🎟️ Registering for event...
-   ✅ Registration successful! Generated Ticket: CC-2026-6U6PCP
+   ✅ Registration successful! Generated Ticket: CC-2026-9Z43YE
 
 7️⃣ Testing Prevention of Duplicate Registration (Must return 409 Conflict)...
    ✅ Duplicate registration PREVENTED correctly: "You are already registered for this event."
@@ -67,7 +63,7 @@ All 11 automated integration tests passed with 100% success rate:
    ✅ Admin analytics active: 12 events, 10 total registrations, 1% fill rate.
 
 🔟 Testing Admin Event Creation POST /api/events...
-   ✅ Admin created event ID: 6aa6e8d99ce011a160391777
+   ✅ Admin created event ID: 6aa77a6599eb6cc1c7b2a420
    🗑️ Cleaning up test event...
    ✅ Event deleted cleanly.
 
@@ -79,35 +75,23 @@ All 11 automated integration tests passed with 100% success rate:
 ===================================================
 ```
 
-### Frontend Build Verification (`client/`)
+### Frontend Production Build (`client/`)
 ```text
 > vite build
 ✓ 63 modules transformed.
-dist/index.html                   1.21 kB │ gzip:  0.69 kB
-dist/assets/index-B8qZVh0p.css   22.49 kB │ gzip:  5.09 kB
-dist/assets/index-CVNAy9LZ.js   301.36 kB │ gzip: 80.91 kB
-✓ built in 766ms
+dist/index.html                   1.32 kB │ gzip:  0.74 kB
+dist/assets/index-D9xpoJWu.css   22.49 kB │ gzip:  5.09 kB
+dist/assets/index-CUZQTriP.js   301.36 kB │ gzip: 80.91 kB
+✓ built in 731ms
 ```
 
 ---
 
 ## 🔑 Demo & Test Credentials
 
-| Role | Email | Password | Quick-Fill Option |
+| Role | Email | Password | Student / Society ID |
 | :--- | :--- | :--- | :--- |
-| **👑 Campus Admin** | `admin@nsut.ac.in` | `Admin@123` | Click "👑 Admin" on Login page |
-| **🏛️ Society Organizer** | `organizer@nsut.ac.in` | `Organizer@123` | Click "🏛️ Organizer" on Login page |
-| **👨‍🎓 Student 1** | `student@nsut.ac.in` | `Student@123` | Click "👨‍🎓 Student" on Login page |
-| **👩‍🎓 Student 2** | `riya.malhotra@nsut.ac.in` | `Student@123` | Enter in Login form |
-
----
-
-## 💻 Local Execution Instructions
-
-```bash
-# Start both backend (port 5001) and frontend (port 5173):
-npm run dev
-
-# Frontend URL: http://localhost:5173
-# Backend API:  http://localhost:5001/api/health
-```
+| **👑 Campus Admin** | `admin@nsut.ac.in` | `Admin@123` | `ADMIN-2026` |
+| **🏛️ Society Organizer** | `organizer@nsut.ac.in` | `Organizer@123` | `ORG-IEEE-01` |
+| **👨‍🎓 Student 1** | `student@nsut.ac.in` | `Student@123` | `2024UCO1542` |
+| **👩‍🎓 Student 2** | `riya.malhotra@nsut.ac.in` | `Student@123` | `2024UIT1089` |

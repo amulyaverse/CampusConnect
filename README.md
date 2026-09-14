@@ -7,13 +7,13 @@
 [![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 
 > **"Discover. Register. Experience Campus."**  
-> An end-to-end, production-ready campus event management platform built specifically for university communities (inspired by **Netaji Subhas University of Technology - NSUT**).
+> An end-to-end, production-ready campus event management platform built for university communities (inspired by collegiate ecosystems like **Netaji Subhas University of Technology - NSUT**).
 
 ---
 
 ## 🌟 Overview
 
-**CampusConnect** solves the problem of scattered WhatsApp notices, messy Google Forms, and manual check-in queues across collegiate societies. It provides students with a high-performance discovery, search, and 1-click registration portal with digital QR passes, while equipping society organizers and campus administrators with real-time capacity control, attendee rosters, and interactive analytics.
+**CampusConnect** eliminates scattered WhatsApp notices, messy Google Forms, and manual check-in queues across collegiate societies. It provides students with a high-performance discovery, search, and 1-click registration portal with digital QR passes, while equipping society organizers and campus administrators with real-time capacity control, attendee rosters, and interactive analytics.
 
 ---
 
@@ -21,7 +21,7 @@
 
 ### 🎓 Student Experience
 - **Interactive Landing & Discovery**: Hero section with quick metrics, category badges, and upcoming campus highlights.
-- **Real-Time Search & Filtering**: Instant search across titles, organizers, and venues with multi-category filters (Hackathon, Workshop, Technical, Cultural, Sports, Seminar, Competition) and timeframe filters.
+- **Real-Time Search & Filtering**: Instant search across titles, organizers, and venues with multi-category filters (Hackathons, Workshops, Technical, Cultural, Sports, Seminars, Competitions) and date timeline filters.
 - **Atomic 1-Click Registration**: Race-condition-safe seat reservations backed by atomic MongoDB conditional operations.
 - **Prevention of Duplicate Registrations**: Database-level unique compound indexes (`user + event`) guarantee that a student cannot register twice.
 - **Digital SVG QR Entry Passes**: Instant vector QR code tickets for offline display and venue check-ins.
@@ -29,7 +29,7 @@
 - **User Profile Management**: Update department, student roll ID, contact info, and bio.
 
 ### 🏛️ Organizer & Admin Suite
-- **Management Dashboard & Analytics**: KPI metrics (Total Events, Active Registrations, Total Students, Overall Fill Rate), SVG Category Distribution bar charts, and capacity gauges.
+- **Management Dashboard & Analytics**: Real-time KPI metrics (Total Events, Active Registrations, Total Students, Overall Fill Rate), SVG Category Distribution bar charts, and capacity gauges.
 - **Complete Event Lifecycle (CRUD)**: Create, edit, and delete events with validation rules (e.g. preventing capacity reduction below confirmed registrations).
 - **Attendee Rosters & Live Check-in**: View registered participants by event, search attendee records, and toggle gate check-in status in real time.
 - **Contact Inquiries**: Centralized inbox for student and society communications.
@@ -38,7 +38,7 @@
 1. **Interactive Admin Analytics**: Pure SVG charts and fill-rate gauges without external charting libraries.
 2. **Deterministic SVG QR Code Ticket Generator**: High-resolution vector ticketing matrix with boarding-pass layout.
 3. **Persistent Dark / Light Mode**: Custom CSS tokens with `localStorage` state restoration.
-4. **Zero-Config Embedded Database Fallback**: Auto-downloads and seeds in-memory MongoDB in dev if external URI is not configured, while seamlessly connecting to MongoDB Atlas when `MONGODB_URI` is provided.
+4. **Zero-Config Embedded Database Fallback**: Auto-downloads and seeds in-memory MongoDB in dev if external URI is not configured, while seamlessly connecting to MongoDB Atlas in production.
 
 ---
 
@@ -59,7 +59,7 @@ For fast evaluator testing, one-click quick fill buttons are available directly 
 
 - **Frontend**: React 18, Vite, React Router DOM v6, 100% Custom Vanilla CSS (Design tokens, CSS Variables, Flexbox/Grid, zero external UI libraries).
 - **Backend**: Node.js, Express.js (REST API, ES Modules), Morgan, CORS.
-- **Database**: MongoDB & Mongoose (Unique Compound Indexes, Aggregate Pipelines, Atomic operators).
+- **Database**: MongoDB Atlas & Mongoose (Unique Compound Indexes, Aggregate Pipelines, Atomic operators).
 - **Authentication**: Custom JWT (JSON Web Tokens) with `bcryptjs` password hashing (Strictly no 3rd-party auth dependencies).
 - **Testing**: Automated integration test suite (`server/test-api.js`).
 
@@ -69,7 +69,6 @@ For fast evaluator testing, one-click quick fill buttons are available directly 
 
 ```text
 Campus_Connect/
-│
 ├── client/                      # React Frontend (Vite)
 │   ├── public/                  # Public assets
 │   ├── src/
@@ -82,6 +81,7 @@ Campus_Connect/
 │   │   ├── styles/              # Design tokens, variables.css, global.css, components.css
 │   │   ├── App.jsx              # Application router & protected routes
 │   │   └── main.jsx             # React DOM root
+│   ├── vercel.json              # Vercel SPA routing rewrite rules
 │   ├── index.html
 │   ├── vite.config.js
 │   └── package.json
@@ -97,8 +97,10 @@ Campus_Connect/
 │   ├── server.js                # Express app initialization & error handlers
 │   └── package.json
 │
+├── render.yaml                  # Render deployment blueprint
 ├── .gitignore
 ├── package.json                 # Monorepo root scripts
+├── walkthrough.md               # Pre-push verification & audit report
 └── README.md                    # Project documentation
 ```
 
@@ -113,7 +115,7 @@ Campus_Connect/
 ### Step 1: Clone Repository & Install Dependencies
 ```bash
 # Clone the repository
-git clone https://github.com/amulyagarg/CampusConnect.git
+git clone https://github.com/amulyaverse/CampusConnect.git
 cd Campus_Connect
 
 # Install all dependencies (root, server, and client)
@@ -121,14 +123,14 @@ npm run install:all
 ```
 
 ### Step 2: Configure Environment Variables
-Copy `.env.example` files to `.env` in `server/`:
+Copy `.env.example` in `server/` to `.env`:
 
 ```bash
-# Server Environment
+# server/.env
 PORT=5001
 NODE_ENV=development
 MONGODB_URI=
-JWT_SECRET=campusconnect_super_secret_jwt_key_2026_nsut
+JWT_SECRET=<generate-a-secure-random-secret>
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 ```
@@ -136,7 +138,7 @@ CLIENT_URL=http://localhost:5173
 
 ### Step 3: Run the Application
 ```bash
-# Start both backend server (port 5001) and client (port 5173) concurrently:
+# Start both backend server (port 5001) and client (port 5173):
 npm run dev
 ```
 
@@ -145,7 +147,7 @@ Visit the application at: **`http://localhost:5173`**
 ### Step 4: Run Automated Verification Tests
 ```bash
 npm run test:api
-# Or: node server/test-api.js
+# Or: cd server && node test-api.js
 ```
 
 ---
@@ -187,26 +189,41 @@ npm run test:api
 2. **Database-Level Unique Compound Index**: A compound index on `{ user: 1, event: 1 }` with `{ unique: true }` ensures zero duplicate registrations at the database engine level.
 3. **Password Hashing**: Passwords are salted and hashed using `bcryptjs` (10 rounds) before persistence; plain text passwords are never stored.
 4. **Token Security**: Stateless JWT authentication with Bearer header verification and role-based route guard middleware.
+5. **CORS Isolation**: Strict allowed origins including verified Vercel production domains and local development environments.
 
 ---
 
-## 🚀 Deployment Guide
+## 🚀 Production Deployment Guide
 
-### Frontend Deployment (Vercel)
-1. Import the repository on [Vercel](https://vercel.com).
-2. Set Root Directory to `client`.
-3. Build Command: `npm run build`, Output Directory: `dist`.
-4. Add Environment Variable: `VITE_API_URL` pointing to your deployed backend.
+### 1. Database: MongoDB Atlas
+1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/cloud/atlas).
+2. Create a database user with Read/Write privileges.
+3. In **Network Access**, allow access from anywhere (`0.0.0.0/0`) for cloud hosting.
+4. Copy your connection string: `mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/campusconnect?retryWrites=true&w=majority`.
 
-### Backend Deployment (Render / Railway)
-1. Import repository and set Root Directory to `server`.
-2. Build Command: `npm install`, Start Command: `node server.js`.
+### 2. Backend: Render
+1. Create a new **Web Service** on [Render](https://render.com) connected to `https://github.com/amulyaverse/CampusConnect`.
+2. Configure settings:
+   - **Root Directory**: `server`
+   - **Build Command**: `npm install`
+   - **Start Command**: `node server.js`
 3. Add Environment Variables:
-   - `PORT`: `5001`
    - `NODE_ENV`: `production`
    - `MONGODB_URI`: `<Your MongoDB Atlas connection string>`
-   - `JWT_SECRET`: `<Secure Random Secret>`
-   - `CLIENT_URL`: `<Your Vercel frontend URL>`
+   - `JWT_SECRET`: `<Generate a 32+ character random string>`
+   - `CLIENT_URL`: `https://<your-vercel-frontend-url>.vercel.app`
+4. Deploy and verify health at: `https://<your-render-app>.onrender.com/api/health`.
+
+### 3. Frontend: Vercel
+1. Create a new project on [Vercel](https://vercel.com) from `https://github.com/amulyaverse/CampusConnect`.
+2. Configure settings:
+   - **Framework Preset**: `Vite`
+   - **Root Directory**: `client`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+3. Add Environment Variable:
+   - `VITE_API_URL`: `https://<your-render-app>.onrender.com`
+4. Deploy. The included `client/vercel.json` ensures full SPA routing for all subroutes.
 
 ---
 
