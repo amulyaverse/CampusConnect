@@ -170,20 +170,23 @@ export const FileUploader = ({
 
   const isBusy = status === 'requesting' || status === 'uploading' || status === 'confirming';
 
+  const isDisabled = isBusy || s3Configured === false;
+
   return (
     <div style={{ marginTop: '0.35rem' }}>
       <div
         onDragOver={(e) => {
           e.preventDefault();
-          setDragging(true);
+          if (!isDisabled) setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-        onClick={() => !isBusy && inputRef.current?.click()}
+        onDrop={isDisabled ? (e) => e.preventDefault() : onDrop}
+        onClick={() => !isDisabled && inputRef.current?.click()}
         role="button"
-        tabIndex={0}
+        tabIndex={isDisabled ? -1 : 0}
+        aria-disabled={isDisabled}
         onKeyDown={(e) => {
-          if ((e.key === 'Enter' || e.key === ' ') && !isBusy) inputRef.current?.click();
+          if ((e.key === 'Enter' || e.key === ' ') && !isDisabled) inputRef.current?.click();
         }}
         style={{
           border: `2px dashed ${
@@ -199,7 +202,8 @@ export const FileUploader = ({
           padding: '1.35rem 1.25rem',
           textAlign: 'center',
           backgroundColor: dragging ? 'var(--primary-50)' : 'var(--bg-surface-secondary)',
-          cursor: isBusy ? 'wait' : 'pointer',
+          cursor: isBusy ? 'wait' : s3Configured === false ? 'not-allowed' : 'pointer',
+          opacity: s3Configured === false ? 0.85 : 1,
           transition: 'all var(--transition-fast)'
         }}
       >
@@ -208,7 +212,7 @@ export const FileUploader = ({
           type="file"
           accept={policy.accept}
           style={{ display: 'none' }}
-          disabled={isBusy}
+          disabled={isDisabled}
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
 
@@ -246,7 +250,7 @@ export const FileUploader = ({
               display: 'inline-block'
             }}
           >
-            S3 bucket not yet configured on server (set AWS_REGION &amp; AWS_S3_BUCKET in server/.env)
+            Cloud file storage is temporarily unavailable. Core campus features remain active.
           </div>
         )}
       </div>

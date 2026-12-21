@@ -160,7 +160,7 @@ export const requestPresignedUpload = async (req, res, next) => {
         success: false,
         code: 'S3_NOT_CONFIGURED',
         message:
-          'Amazon S3 storage is not configured on the server yet. Set AWS_REGION and AWS_S3_BUCKET in server/.env to enable direct cloud uploads.'
+          'Cloud file storage is temporarily unavailable. Core event and noticeboard features remain active.'
       });
     }
 

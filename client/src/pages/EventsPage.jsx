@@ -155,7 +155,7 @@ export const EventsPage = () => {
       ========================================================= */}
       <section
         style={{
-          background: 'linear-gradient(180deg, #eef5f2 0%, #f8f9fa 100%)',
+          background: 'var(--bg-surface-secondary)',
           padding: '3rem 0 2rem 0',
           borderBottom: '1px solid var(--border-subtle)',
           marginBottom: '2.5rem'

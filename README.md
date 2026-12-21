@@ -1,7 +1,26 @@
 # CampusConnect 2.0
 
 > **"One campus. One connected community."**  
-> An AWS-powered campus event discovery, noticeboard, and community management platform built for university ecosystems (inspired by **Netaji Subhas University of Technology - NSUT**).
+> An end-to-end campus event discovery, noticeboard, and community management platform built for university ecosystems (inspired by **Netaji Subhas University of Technology - NSUT**).
+
+## Live Deployment
+- **Frontend (Vercel Hobby):** https://campus-connect-orpin-seven.vercel.app
+- **Backend API (Render Free):** https://campusconnect-api-k9y6.onrender.com
+- **Database:** MongoDB Atlas M0 Free Cluster
+- **Health Check:** https://campusconnect-api-k9y6.onrender.com/api/health
+- **Amazon S3 Status:** Implemented in code with AWS SDK v3 presigned URLs, **deferred / not activated in production** to keep out-of-pocket cost at ₹0. Core platform features operate normally without S3.
+
+---
+
+## Judge Demo Walkthrough
+1. Open https://campus-connect-orpin-seven.vercel.app *(first load after idle may take ~30s while Render Free wakes up)*.
+2. Browse **Events** (`/events`), search (e.g., `HackNSUT`), and filter by category.
+3. Open **Noticeboard** (`/announcements`) to view pinned and categorized campus updates.
+4. Click **Log in** → use a **1-Click Demo Account**:
+   - **Student:** Register for an event in 1 click, view your digital SVG **QR Entry Pass**, and explore the **Student Dashboard**.
+   - **Admin / Organizer:** Open **Admin Portal** (`/admin`) to view live SVG analytics, create/edit events, post/edit announcements, and toggle participant check-ins.
+5. Toggle **Light / Dark mode** in the navbar.
+6. Check the **Resources** tab on an event page or upload widget in event creation — cloud storage gracefully displays *"Cloud file storage is temporarily unavailable. Core campus features remain active."* (`503 S3_NOT_CONFIGURED`).
 
 ---
 
