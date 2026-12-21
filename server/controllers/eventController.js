@@ -112,7 +112,18 @@ export const getEvents = async (req, res, next) => {
 // @access  Public
 export const getEventById = async (req, res, next) => {
   try {
-    const event = await Event.findById(req.params.id).populate('createdBy', 'name email');
+    const event = await Event.findById(req.params.id)
+      .populate('createdBy', 'name email')
+      .populate({
+        path: 'bannerAsset',
+        match: { status: 'active' },
+        select: 'originalName mimeType size category visibility status createdAt'
+      })
+      .populate({
+        path: 'resources',
+        match: { status: 'active' },
+        select: 'originalName mimeType size category visibility status createdAt'
+      });
 
     if (!event) {
       return res.status(404).json({
@@ -122,6 +133,11 @@ export const getEventById = async (req, res, next) => {
     }
 
     const eventObj = event.toObject({ virtuals: true });
+    // Hide staff-only resources from non-staff viewers
+    const isStaffViewer = req.user && (req.user.role === 'organizer' || req.user.role === 'admin');
+    if (!isStaffViewer && Array.isArray(eventObj.resources)) {
+      eventObj.resources = eventObj.resources.filter((r) => r && r.visibility !== 'staff-only');
+    }
 
     // Check user registration status
     if (req.user) {
@@ -165,6 +181,8 @@ export const createEvent = async (req, res, next) => {
       endTime,
       capacity,
       bannerUrl,
+      bannerAsset,
+      resources,
       registrationDeadline,
       tags,
       prizes,
@@ -212,6 +230,8 @@ export const createEvent = async (req, res, next) => {
       capacity: Number(capacity),
       registeredCount: 0,
       bannerUrl: bannerUrl || '',
+      bannerAsset: bannerAsset || null,
+      resources: Array.isArray(resources) ? resources : [],
       registrationDeadline: parsedDeadline,
       tags: Array.isArray(tags) ? tags : (tags ? tags.split(',').map(t => t.trim()) : []),
       prizes: prizes?.trim() || '',
@@ -270,6 +290,8 @@ export const updateEvent = async (req, res, next) => {
       'startTime',
       'endTime',
       'bannerUrl',
+      'bannerAsset',
+      'resources',
       'prizes',
       'featured',
       'status'

@@ -23,6 +23,7 @@ import { CreateEventPage } from './pages/CreateEventPage';
 import { EditEventPage } from './pages/EditEventPage';
 import { EventParticipantsPage } from './pages/EventParticipantsPage';
 import { QRPassPage } from './pages/QRPassPage';
+import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export const App = () => {
@@ -37,6 +38,7 @@ export const App = () => {
           <Route path="/events/:id" element={<EventDetailsPage />} />
           <Route path="/events/:id/pass" element={<QRPassPage />} />
           <Route path="/schedule" element={<SchedulePage />} />
+          <Route path="/announcements" element={<AnnouncementsPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/login" element={<LoginPage />} />

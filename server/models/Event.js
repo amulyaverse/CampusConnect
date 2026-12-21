@@ -74,6 +74,17 @@ const eventSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
+    bannerAsset: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'FileAsset',
+      default: null
+    },
+    resources: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'FileAsset'
+      }
+    ],
     registrationDeadline: {
       type: Date,
       required: [true, 'Please provide the registration deadline']

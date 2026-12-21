@@ -11,14 +11,21 @@ export const connectDB = async () => {
       console.log(`📡 Attempting to connect to external MongoDB at: ${uri.replace(/\/\/.*@/, '//***:***@')}`);
       try {
         const conn = await mongoose.connect(uri, {
-          serverSelectionTimeoutMS: 4000
+          serverSelectionTimeoutMS: 10000
         });
         console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
         return conn;
       } catch (externalErr) {
+        if (process.env.NODE_ENV === 'production') {
+          console.error(`❌ Production MongoDB Atlas connection failed: ${externalErr.message}`);
+          process.exit(1);
+        }
         console.warn(`⚠️ Could not connect to external MongoDB: ${externalErr.message}`);
         console.log('🔄 Falling back to embedded MongoMemoryServer for reliable development & testing...');
       }
+    } else if (process.env.NODE_ENV === 'production') {
+      console.error('❌ MONGODB_URI must be set in production.');
+      process.exit(1);
     }
 
     // Use MongoMemoryServer fallback for smooth zero-configuration local development

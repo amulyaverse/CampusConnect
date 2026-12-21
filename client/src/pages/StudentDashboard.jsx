@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { registrationApi, eventApi } from '../services/api';
+import { registrationApi, eventApi, announcementApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Modal, ConfirmModal } from '../components/Modal';
@@ -12,6 +12,7 @@ export const StudentDashboard = () => {
 
   const [registrations, setRegistrations] = useState([]);
   const [recommendedEvents, setRecommendedEvents] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedTicketReg, setSelectedTicketReg] = useState(null);
   const [cancellingEventId, setCancellingEventId] = useState(null);
@@ -22,13 +23,15 @@ export const StudentDashboard = () => {
     const loadDashboardData = async () => {
       try {
         setLoading(true);
-        const [regRes, eventsRes] = await Promise.all([
+        const [regRes, eventsRes, annRes] = await Promise.all([
           registrationApi.getMyRegistrations(),
-          eventApi.getFeatured()
+          eventApi.getFeatured(),
+          announcementApi.getAll('limit=3').catch(() => ({ success: false, announcements: [] }))
         ]);
 
         if (regRes.success) setRegistrations(regRes.registrations || []);
         if (eventsRes.success) setRecommendedEvents(eventsRes.events || []);
+        if (annRes.success) setAnnouncements(annRes.announcements || []);
       } catch (err) {
         toastError(err.message || 'Failed to load your dashboard.');
       } finally {
@@ -87,6 +90,11 @@ export const StudentDashboard = () => {
             <li className="sidebar-nav-item">
               <NavLink to="/events" className={({ isActive }) => (isActive ? 'active' : '')}>
                 <span>🔍</span> Explore Events
+              </NavLink>
+            </li>
+            <li className="sidebar-nav-item">
+              <NavLink to="/announcements" className={({ isActive }) => (isActive ? 'active' : '')}>
+                <span>📢</span> Noticeboard
               </NavLink>
             </li>
             <li className="sidebar-nav-item">
@@ -297,6 +305,58 @@ export const StudentDashboard = () => {
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </div>
+
+          {/* Section: Recent Announcements */}
+          <div style={{ marginBottom: '2.75rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.1rem' }}>
+              <h2 style={{ fontSize: '1.35rem', letterSpacing: '-0.02em', margin: 0 }}>
+                Campus Noticeboard
+              </h2>
+              <Link to="/announcements" style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--brand-primary)' }}>
+                All notices →
+              </Link>
+            </div>
+
+            {announcements.length === 0 ? (
+              <div className="card" style={{ padding: '1.25rem 1.5rem', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
+                No recent announcements right now. Check the noticeboard for updates.
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.9rem' }}>
+                {announcements.map((ann) => (
+                  <Link
+                    key={ann._id}
+                    to="/announcements"
+                    className="card card-interactive"
+                    style={{
+                      padding: '1.1rem 1.25rem',
+                      textDecoration: 'none',
+                      borderLeft: ann.pinned ? '3px solid var(--brand-primary)' : '1px solid var(--border-subtle)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.35rem'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                      <span className="badge badge-technical" style={{ fontSize: '0.66rem' }}>
+                        {ann.category}
+                      </span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)' }}>
+                        {new Date(ann.publishedAt || ann.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      </span>
+                    </div>
+                    <h4 style={{ fontSize: '0.92rem', color: 'var(--text-main)', margin: '0.15rem 0 0 0', lineHeight: 1.35 }}>
+                      {ann.title}
+                    </h4>
+                    <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.45 }}>
+                      {ann.content?.slice(0, 90)}
+                      {ann.content?.length > 90 ? '...' : ''}
+                    </p>
+                  </Link>
+                ))}
               </div>
             )}
           </div>

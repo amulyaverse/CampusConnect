@@ -11,6 +11,7 @@
     "build": "cd client && npm run build",
     "seed": "cd server && npm run seed",
     "test:api": "node server/test-api.js",
+    "test:aws": "node server/test-aws-uploads.js",
     "start": "cd server && npm start"
   },
   "keywords": [

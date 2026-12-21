@@ -1,6 +1,16 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
+const getJwtSecret = () => {
+  if (process.env.JWT_SECRET && process.env.JWT_SECRET.trim() !== '') {
+    return process.env.JWT_SECRET;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET environment variable must be set in production.');
+  }
+  return 'campusconnect_super_secret_jwt_key_2026_nsut';
+};
+
 export const protect = async (req, res, next) => {
   let token;
 
@@ -19,7 +29,7 @@ export const protect = async (req, res, next) => {
   }
 
   try {
-    const secret = process.env.JWT_SECRET || 'campusconnect_super_secret_jwt_key_2026_nsut';
+    const secret = getJwtSecret();
     const decoded = jwt.verify(token, secret);
 
     const user = await User.findById(decoded.id).select('-password');
@@ -67,7 +77,7 @@ export const optionalProtect = async (req, res, next) => {
   }
 
   try {
-    const secret = process.env.JWT_SECRET || 'campusconnect_super_secret_jwt_key_2026_nsut';
+    const secret = getJwtSecret();
     const decoded = jwt.verify(token, secret);
     const user = await User.findById(decoded.id).select('-password');
     if (user) {

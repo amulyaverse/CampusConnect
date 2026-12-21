@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { eventApi } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import { FileUploader } from '../components/FileUploader';
+import { ResourceList } from '../components/ResourceList';
 
 export const EditEventPage = () => {
   const { id } = useParams();
@@ -30,6 +32,8 @@ export const EditEventPage = () => {
   });
 
   const [registeredCount, setRegisteredCount] = useState(0);
+  const [bannerAssetId, setBannerAssetId] = useState(null);
+  const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
@@ -42,6 +46,8 @@ export const EditEventPage = () => {
         if (res.success && res.event) {
           const e = res.event;
           setRegisteredCount(e.registeredCount || 0);
+          setBannerAssetId(e.bannerAsset?._id || e.bannerAsset || null);
+          setResources(Array.isArray(e.resources) ? e.resources : []);
 
           const formattedDate = e.date ? new Date(e.date).toISOString().split('T')[0] : '';
           const formattedDeadline = e.registrationDeadline
@@ -118,6 +124,8 @@ export const EditEventPage = () => {
       setSaving(true);
       const res = await eventApi.update(id, {
         ...formData,
+        bannerAsset: bannerAssetId || null,
+        resources: resources.map((r) => r._id),
         capacity: Number(formData.capacity)
       });
       if (res.success) {
@@ -364,7 +372,28 @@ export const EditEventPage = () => {
 
             <div className="form-group">
               <label className="form-label">
-                <span>Banner Image URL</span>
+                <span>Event Poster (Amazon S3)</span>
+              </label>
+              <FileUploader
+                category="event-poster"
+                eventId={id}
+                visibility="campus"
+                label="Upload New Event Poster"
+                onUploaded={(asset) => {
+                  setBannerAssetId(asset._id);
+                  success('Event poster updated in Amazon S3!');
+                }}
+              />
+              {bannerAssetId && (
+                <div style={{ fontSize: '0.8rem', color: 'var(--primary-700)', marginTop: '0.35rem', fontWeight: 600 }}>
+                  Active S3 poster asset ID: {bannerAssetId}
+                </div>
+              )}
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">
+                <span>Or Fallback Banner Image URL</span>
               </label>
               <input
                 type="url"
@@ -373,6 +402,32 @@ export const EditEventPage = () => {
                 value={formData.bannerUrl}
                 onChange={handleChange}
               />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">
+                <span>Event Resources &amp; Rulebooks (Amazon S3)</span>
+              </label>
+              <FileUploader
+                category="event-resource"
+                eventId={id}
+                visibility="registered"
+                label="Attach PDF, Slides or Guide"
+                onUploaded={(asset) => {
+                  setResources((prev) => [...prev, asset]);
+                  success(`Attached "${asset.originalName}".`);
+                }}
+              />
+              <div style={{ marginTop: '0.75rem' }}>
+                <ResourceList
+                  resources={resources}
+                  canDelete
+                  onDeleted={(deletedId) =>
+                    setResources((prev) => prev.filter((r) => r._id !== deletedId))
+                  }
+                  emptyMessage="No S3 resources attached to this event yet."
+                />
+              </div>
             </div>
 
             <div className="form-group">

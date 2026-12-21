@@ -44,6 +44,11 @@ export const Navbar = () => {
                 </NavLink>
               </li>
               <li>
+                <NavLink to="/announcements" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+                  Noticeboard
+                </NavLink>
+              </li>
+              <li>
                 <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                   About Us
                 </NavLink>
@@ -191,6 +196,11 @@ export const Navbar = () => {
           <li>
             <NavLink to="/schedule" className="mobile-nav-link" onClick={closeMobile}>
               👥 Communities
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/announcements" className="mobile-nav-link" onClick={closeMobile}>
+              📢 Noticeboard
             </NavLink>
           </li>
           <li>

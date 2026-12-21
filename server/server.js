@@ -10,10 +10,13 @@ import eventRoutes from './routes/eventRoutes.js';
 import registrationRoutes from './routes/registrationRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
 import contactRoutes from './routes/contactRoutes.js';
+import uploadRoutes from './routes/uploadRoutes.js';
+import announcementRoutes from './routes/announcementRoutes.js';
 
 import User from './models/User.js';
 import Event from './models/Event.js';
 import Registration from './models/Registration.js';
+import Announcement from './models/Announcement.js';
 import { seedUsers, seedEvents } from './seed/seedData.js';
 
 dotenv.config();
@@ -78,18 +81,68 @@ connectDB().then(async () => {
 
       console.log('✅ Auto-seed initialized successfully! Ready for use.');
     }
+
+    // Seed sample campus announcements if none exist (safe for existing DBs)
+    const announcementCount = await Announcement.countDocuments();
+    if (announcementCount === 0) {
+      const admin = await User.findOne({ role: 'admin' });
+      const organizer = await User.findOne({ role: 'organizer' });
+      if (admin) {
+        await Announcement.create([
+          {
+            title: 'Welcome to CampusConnect 2.0 — Cloud-Powered Noticeboard',
+            content:
+              'Event posters, rulebooks, and PDF resources are now served securely through Amazon S3 with short-lived presigned URLs. Registered students can access private event materials directly from each event page.',
+            category: 'General',
+            society: 'Campus Administration',
+            pinned: true,
+            status: 'published',
+            publishedAt: new Date(),
+            author: admin._id
+          },
+          {
+            title: 'Hackathon Team Formation & Problem Statement Briefing',
+            content:
+              'Registered participants are invited to join the pre-hackathon orientation session at the Main Auditorium. Make sure your team ID and QR entry pass are ready before check-in.',
+            category: 'Event Update',
+            society: 'TechSoc & IEEE NSUT',
+            pinned: false,
+            status: 'published',
+            publishedAt: new Date(Date.now() - 86400000),
+            author: organizer ? organizer._id : admin._id
+          },
+          {
+            title: 'Registration Deadline Reminder: Upcoming Workshops',
+            content:
+              'Several technical workshops are nearing full capacity. Please review your schedule on the Student Dashboard and release your seat if you can no longer attend so another student can join.',
+            category: 'Deadline',
+            society: 'Student Affairs Office',
+            pinned: false,
+            status: 'published',
+            publishedAt: new Date(Date.now() - 86400000 * 2),
+            author: admin._id
+          }
+        ]);
+        console.log('📢 Seeded initial campus announcements.');
+      }
+    }
   } catch (err) {
     console.error('Error during auto-seed check:', err.message);
   }
 });
 
 // Middleware
+const envOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
   'http://localhost:4173',
-  process.env.CLIENT_URL
-].filter(Boolean);
+  ...envOrigins
+];
 
 app.use(
   cors({
@@ -100,7 +153,8 @@ app.use(
         allowedOrigins.includes(origin) ||
         process.env.NODE_ENV !== 'production' ||
         origin.endsWith('.vercel.app') ||
-        origin.endsWith('.onrender.com')
+        origin.endsWith('.onrender.com') ||
+        origin.endsWith('.amplifyapp.com')
       ) {
         callback(null, true);
       } else {
@@ -136,6 +190,8 @@ app.use('/api/events', eventRoutes);
 app.use('/api/registrations', registrationRoutes);
 app.use('/api/admin', analyticsRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/uploads', uploadRoutes);
+app.use('/api/announcements', announcementRoutes);
 
 // Error Handling Middleware
 app.use(notFound);

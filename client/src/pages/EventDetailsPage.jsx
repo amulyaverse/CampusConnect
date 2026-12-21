@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { eventApi, registrationApi } from '../services/api';
+import { eventApi, registrationApi, uploadApi } from '../services/api';
 import { Modal, ConfirmModal } from '../components/Modal';
 import { QRCodeTicket } from '../components/QRCodeTicket';
+import { ResourceList } from '../components/ResourceList';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -15,6 +16,7 @@ export const EventDetailsPage = () => {
   const [showTicketModal, setShowTicketModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [activeTab, setActiveTab] = useState('about');
+  const [resolvedBannerUrl, setResolvedBannerUrl] = useState('');
 
   const { user, isAuthenticated } = useAuth();
   const { success, error: toastError } = useToast();
@@ -26,6 +28,18 @@ export const EventDetailsPage = () => {
       const res = await eventApi.getById(id);
       if (res.success && res.event) {
         setEvent(res.event);
+        if (res.event.bannerAsset?._id) {
+          uploadApi
+            .getDownloadUrl(res.event.bannerAsset._id, false)
+            .then((dl) => {
+              if (dl.success && dl.downloadUrl) setResolvedBannerUrl(dl.downloadUrl);
+            })
+            .catch(() => {
+              setResolvedBannerUrl('');
+            });
+        } else {
+          setResolvedBannerUrl('');
+        }
       }
     } catch (err) {
       toastError(err.message || 'Failed to load event details.');
@@ -139,6 +153,7 @@ export const EventDetailsPage = () => {
     capacity,
     registeredCount = 0,
     bannerUrl,
+    resources = [],
     registrationDeadline,
     rules = [],
     scheduleHighlights = [],
@@ -171,7 +186,11 @@ export const EventDetailsPage = () => {
         {/* Hero Image with Date Badge Overlay */}
         <div style={{ position: 'relative', marginBottom: '2rem' }}>
           <img
-            src={bannerUrl || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80'}
+            src={
+              resolvedBannerUrl ||
+              bannerUrl ||
+              'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80'
+            }
             alt={title}
             className="event-details-hero-img"
           />
@@ -222,14 +241,16 @@ export const EventDetailsPage = () => {
 
             {/* Tabs Bar */}
             <div className="event-tabs-bar">
-              {['about', 'organizer', 'schedule', 'venue', 'faqs'].map((tab) => (
+              {['about', 'organizer', 'schedule', 'resources', 'venue', 'faqs'].map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setActiveTab(tab)}
                   className={`event-tab-btn ${activeTab === tab ? 'active' : ''}`}
                 >
-                  {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                  {tab === 'resources'
+                    ? `Resources${resources.length ? ` (${resources.length})` : ''}`
+                    : tab.charAt(0).toUpperCase() + tab.slice(1)}
                 </button>
               ))}
             </div>
@@ -285,6 +306,19 @@ export const EventDetailsPage = () => {
                 ) : (
                   <p style={{ color: 'var(--text-muted)' }}>Session starts sharply at {startTime}. Please arrive 15 minutes early.</p>
                 )}
+              </div>
+            )}
+
+            {activeTab === 'resources' && (
+              <div style={{ marginBottom: '2rem' }}>
+                <h3 style={{ fontSize: '1.15rem', marginBottom: '0.4rem' }}>Event Resources &amp; Downloads</h3>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginBottom: '1rem' }}>
+                  Rulebooks, slide decks, and starter guides stored securely in Amazon S3. Registered-only files require an active seat.
+                </p>
+                <ResourceList
+                  resources={resources}
+                  emptyMessage="No downloadable resources have been uploaded for this event yet."
+                />
               </div>
             )}
 

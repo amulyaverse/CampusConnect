@@ -71,3 +71,63 @@ export const adminApi = {
 export const contactApi = {
   submit: (formData) => apiRequest('/api/contact', { method: 'POST', body: formData })
 };
+
+export const announcementApi = {
+  getAll: (params = '') => apiRequest(`/api/announcements${params ? `?${params}` : ''}`),
+  getById: (id) => apiRequest(`/api/announcements/${id}`),
+  create: (data) => apiRequest('/api/announcements', { method: 'POST', body: data }),
+  update: (id, data) => apiRequest(`/api/announcements/${id}`, { method: 'PUT', body: data }),
+  delete: (id) => apiRequest(`/api/announcements/${id}`, { method: 'DELETE' })
+};
+
+export const uploadApi = {
+  getConfig: () => apiRequest('/api/uploads/config'),
+  requestPresignedUrl: (payload) =>
+    apiRequest('/api/uploads/presigned-url', { method: 'POST', body: payload }),
+  confirmUpload: (payload) =>
+    apiRequest('/api/uploads/confirm', { method: 'POST', body: payload }),
+  getDownloadUrl: (fileId, download = false) =>
+    apiRequest(`/api/uploads/${fileId}/download${download ? '?download=true' : ''}`),
+  list: (params = '') => apiRequest(`/api/uploads${params ? `?${params}` : ''}`),
+  delete: (fileId) => apiRequest(`/api/uploads/${fileId}`, { method: 'DELETE' }),
+
+  // Direct browser-to-S3 PUT upload using presigned URL with live progress reporting
+  putFileToS3: (uploadUrl, file, headers = {}, onProgress = null) =>
+    new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', uploadUrl, true);
+
+      Object.entries(headers).forEach(([key, value]) => {
+        if (value) xhr.setRequestHeader(key, value);
+      });
+
+      if (xhr.upload && typeof onProgress === 'function') {
+        xhr.upload.addEventListener('progress', (event) => {
+          if (event.lengthComputable) {
+            const percent = Math.round((event.loaded / event.total) * 100);
+            onProgress(percent);
+          }
+        });
+      }
+
+      xhr.addEventListener('load', () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve({ status: xhr.status, eTag: xhr.getResponseHeader('ETag') || '' });
+        } else if (xhr.status === 403) {
+          reject(new Error('Upload URL expired or access denied by Amazon S3. Please retry the upload.'));
+        } else {
+          reject(new Error(`Direct S3 upload failed with HTTP ${xhr.status}.`));
+        }
+      });
+
+      xhr.addEventListener('error', () => {
+        reject(new Error('Network or CORS error while uploading to Amazon S3. Check bucket CORS configuration.'));
+      });
+
+      xhr.addEventListener('abort', () => {
+        reject(new Error('Upload was cancelled.'));
+      });
+
+      xhr.send(file);
+    })
+};

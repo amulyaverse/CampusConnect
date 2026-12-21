@@ -1,0 +1,26 @@
+[
+  {
+    "AllowedHeaders": [
+      "Content-Type",
+      "Authorization",
+      "x-amz-server-side-encryption",
+      "x-amz-checksum-crc32",
+      "x-amz-sdk-checksum-algorithm"
+    ],
+    "AllowedMethods": [
+      "PUT",
+      "GET",
+      "HEAD"
+    ],
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "http://localhost:4173",
+      "https://*.vercel.app",
+      "https://YOUR_VERCEL_APP.vercel.app"
+    ],
+    "ExposeHeaders": [
+      "ETag"
+    ],
+    "MaxAgeSeconds": 3000
+  }
+]
