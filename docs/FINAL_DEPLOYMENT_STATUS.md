@@ -11,7 +11,7 @@
 
 | Phase | Description | Status | Evidence / Blocker |
 | :--- | :--- | :--- | :--- |
-| **Phase 1** | Local backend testing | **BLOCKED (sandbox)** | Neither `test:api` nor `test:aws` starts its own server/MongoDB; both hit `http://localhost:5001/api`. Sandbox blocks loopback (`EPERM 127.0.0.1`). Run commands below in Mac terminal. |
+| **Phase 1** | Local backend testing | **PASS (user Mac)** | Both `npm run test:api --prefix server` and `npm run test:aws --prefix server` passed 100% on user's Mac. **Real S3 upload remains unverified** because AWS is not configured yet (`503 S3_NOT_CONFIGURED`). |
 | **Phase 2** | GitHub finalization | **AWAITING APPROVAL** | Branch `main` verified clean (21 modified files, zero `.env`/`dist`/`node_modules`/secrets). Waiting for user approval before `git commit` / `git push`. |
 | **Phase 3** | MongoDB Atlas M0 | **AWAITING USER ACTION** | Requires user's Atlas M0 free cluster URI stored only in Render secrets. `server/config/db.js` fails loudly in production if `MONGODB_URI` is missing/unreachable. |
 | **Phase 4** | Render Free backend | **READY TO DEPLOY** | `render.yaml` verified (`root: server`, `build: npm install`, `start: npm start`, `health: /api/health`, `plan: free`). Keep `AWS_*` unset initially. |
@@ -27,6 +27,11 @@
 Inspected `server/package.json`, `server/test-api.js`, and `server/test-aws-uploads.js`:
 - **Neither script starts Express or MongoDB.** Both send HTTP requests to `http://localhost:5001/api`.
 - Starting the backend with `npm start --prefix server` connects to `MONGODB_URI` (or auto-boots embedded `mongodb-memory-server` in dev) and seeds sample users, events, and announcements.
+
+### Actual Local Mac Test Results (22 December 2026)
+- `npm run test:api --prefix server` — **PASS** (*ALL BACKEND & API TESTS PASSED WITH 100% SUCCESS.*)
+- `npm run test:aws --prefix server` — **PASS** (*ALL CAMPUSCONNECT 2.0 AWS S3 & NOTICEBOARD API TESTS PASSED.*)
+- **Real Amazon S3 upload/download:** **NOT VERIFIED** — AWS S3 credentials and a persistent private bucket are not configured yet (endpoints return honest `503 S3_NOT_CONFIGURED`).
 
 ### Run Locally on Your Mac (No Port Conflicts)
 ```bash
@@ -60,7 +65,7 @@ git push origin main
 ---
 
 ## Deployment Checklist (Phases 3–7 — ₹0 Target)
-- [ ] **Phase 1:** `npm run test:api --prefix server` & `npm run test:aws --prefix server` **PASS** on Mac
+- [x] **Phase 1:** `npm run test:api --prefix server` & `npm run test:aws --prefix server` **PASS** on Mac *(real S3 upload still unverified — AWS not configured)*
 - [ ] **Phase 2:** Approve & execute `git commit` + `git push origin main`
 - [ ] **Phase 3:** MongoDB Atlas M0 free cluster ready; `MONGODB_URI` stored in Render (not Git)
 - [ ] **Phase 4:** Render Free deployed; `/api/health` returns `200 OK`
